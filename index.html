@@ -1214,6 +1214,11 @@
       transform: scale(1.08);
     }
 
+    .pitch-player.arrow-target .token-circle {
+      box-shadow: 0 0 0 3px #fde047, 0 0 18px rgba(250, 204, 21, 0.85);
+      transform: scale(1.14);
+    }
+
     .arrow-path {
       fill: none;
       stroke: #fde047;
@@ -2722,8 +2727,37 @@
       };
     });
 
+    function findSnappedPitchPlayer(clientX, clientY, excludeId) {
+      const rect = pitchEl.getBoundingClientRect();
+      let bestId = null;
+      let bestDist = 48; // Generous 48px magnetic snap radius around each player!
+
+      for (const [pid, pos] of Object.entries(tactics)) {
+        if (pid === excludeId) continue;
+        if (!players.some((p) => p.id === pid && p.coming)) continue;
+        const px = rect.left + (pos.x / 100) * rect.width;
+        const py = rect.top + (pos.y / 100) * rect.height;
+        const dist = Math.hypot(clientX - px, clientY - py);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestId = pid;
+        }
+      }
+      return bestId;
+    }
+
+    function setArrowSnapHighlight(targetId) {
+      pitchPlayersEl.querySelectorAll('.pitch-player.arrow-target').forEach((el) => {
+        el.classList.remove('arrow-target');
+      });
+      if (targetId) {
+        const el = pitchPlayersEl.querySelector(`.pitch-player[data-pitch-id="${CSS.escape(targetId)}"]`);
+        if (el) el.classList.add('arrow-target');
+      }
+    }
+
     document.addEventListener('pointermove', (e) => {
-      // Live smooth preview while drawing an arrow
+      // Live smooth preview with magnetic player snapping while drawing an arrow
       if (arrowDrag && e.pointerId === arrowDrag.pointerId) {
         e.preventDefault();
         const dx = e.clientX - arrowDrag.startX;
@@ -2735,9 +2769,22 @@
           const fromPos = tactics[arrowDrag.fromId];
           const rect = pitchEl.getBoundingClientRect();
           if (fromPos) {
-            const toX = clampPercent(((e.clientX - rect.left) / rect.width) * 100);
-            const toY = clampPercent(((e.clientY - rect.top) / rect.height) * 100);
-            const d = buildSmoothArrowPath(fromPos.x, fromPos.y, toX, toY, 10, 20, 4);
+            const snappedId = findSnappedPitchPlayer(e.clientX, e.clientY, arrowDrag.fromId);
+            arrowDrag.snappedToId = snappedId;
+            setArrowSnapHighlight(snappedId);
+
+            let toX, toY, trimEnd;
+            if (snappedId && tactics[snappedId]) {
+              toX = tactics[snappedId].x;
+              toY = tactics[snappedId].y;
+              trimEnd = 24;
+            } else {
+              toX = clampPercent(((e.clientX - rect.left) / rect.width) * 100);
+              toY = clampPercent(((e.clientY - rect.top) / rect.height) * 100);
+              trimEnd = 4;
+            }
+
+            const d = buildSmoothArrowPath(fromPos.x, fromPos.y, toX, toY, 10, 20, trimEnd);
             arrowPreviewLayerEl.innerHTML = d
               ? `<path class="arrow-path preview" d="${d}" marker-end="url(#arrowhead-preview)" />`
               : '';
@@ -2806,6 +2853,7 @@
         const aState = arrowDrag;
         arrowDrag = null;
         arrowPreviewLayerEl.innerHTML = '';
+        setArrowSnapHighlight(null);
         try { aState.sourceEl.releasePointerCapture(aState.pointerId); } catch (_) {}
 
         if (cancelled) return;
@@ -2826,15 +2874,11 @@
           return;
         }
 
-        // Drag-to-draw arrow completion
-        const elUnder = document.elementFromPoint(e.clientX, e.clientY);
-        const targetPlayerEl = elUnder && elUnder.closest('[data-pitch-id]');
-        if (targetPlayerEl) {
-          const toId = targetPlayerEl.getAttribute('data-pitch-id');
-          if (toId && toId !== aState.fromId) {
-            addArrow(aState.fromId, { to: toId });
-            return;
-          }
+        // Drag-to-draw arrow completion — magnetically snaps to target player so arrow moves with them!
+        const snappedId = findSnappedPitchPlayer(e.clientX, e.clientY, aState.fromId) || aState.snappedToId;
+        if (snappedId && snappedId !== aState.fromId) {
+          addArrow(aState.fromId, { to: snappedId });
+          return;
         }
 
         const rect = pitchEl.getBoundingClientRect();
