@@ -426,7 +426,7 @@
       border-radius: 999px;
       min-width: 88px;
       text-align: center;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background-color 0.28s ease, color 0.28s ease, transform 0.2s ease;
     }
 
     .status-tag.coming {
@@ -442,8 +442,8 @@
     .switch {
       position: relative;
       display: inline-block;
-      width: 50px;
-      height: 28px;
+      width: 52px;
+      height: 30px;
       cursor: pointer;
     }
 
@@ -459,25 +459,39 @@
       inset: 0;
       background: #2b3949;
       border-radius: 999px;
-      transition: background 0.2s ease;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
     .slider::before {
       content: "";
       position: absolute;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       left: 2px;
       top: 2px;
       border-radius: 50%;
       background: #fff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition:
+        transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1),
+        width 0.16s ease,
+        left 0.16s ease;
+      will-change: transform;
+    }
+
+    .switch:active .slider::before {
+      width: 28px;
+    }
+
+    .switch:active input:checked + .slider::before {
+      transform: translateX(18px);
     }
 
     .switch input:checked + .slider {
       background: var(--green);
+      border-color: rgba(52, 211, 153, 0.45);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.32);
     }
 
     .switch input:checked + .slider::before {
@@ -1090,7 +1104,9 @@
       }
     }
 
-    function renderAttendance() {
+    let renderedRosterSignature = '';
+
+    function updateAttendanceSummary() {
       const total = players.length;
       const comingCount = players.filter((p) => p.coming).length;
       const notComingCount = total - comingCount;
@@ -1100,6 +1116,32 @@
       comingEl.textContent = comingCount;
       notComingEl.textContent = notComingCount;
       totalEl.textContent = total;
+    }
+
+    function renderAttendance(forceRebuild = false) {
+      updateAttendanceSummary();
+
+      const signature = `${editingPlayerId || ''}|` + players.map((p) => `${p.id}:${p.name}:${p.position}:${p.avatar || ''}`).join(',');
+
+      // Patch toggles in-place when roster structure hasn't changed so CSS switch animations glide smoothly!
+      if (!forceRebuild && !editingPlayerId && signature === renderedRosterSignature) {
+        players.forEach((p) => {
+          const row = listEl.querySelector(`li.player-row[data-id="${CSS.escape(p.id)}"]`);
+          if (!row) return;
+          const checkbox = row.querySelector('input[data-toggle-id]');
+          const tag = row.querySelector('.status-tag');
+          if (checkbox && checkbox.checked !== Boolean(p.coming)) {
+            checkbox.checked = Boolean(p.coming);
+          }
+          if (tag) {
+            tag.className = `status-tag ${p.coming ? 'coming' : 'not-coming'}`;
+            tag.textContent = p.coming ? 'Coming' : 'Not Coming';
+          }
+        });
+        return;
+      }
+
+      renderedRosterSignature = signature;
 
       listEl.innerHTML = players.map((p, idx) => {
         const bg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
@@ -1230,7 +1272,7 @@
       saveToFirebase();
     }
 
-    // Attendance toggle handler
+    // Attendance toggle handler (updates DOM in-place so the switch glides smoothly!)
     listEl.addEventListener('change', (e) => {
       const input = e.target;
       if (!input.matches('input[data-toggle-id]')) return;
@@ -1242,7 +1284,15 @@
       if (target) {
         target.coming = coming;
         if (!coming) delete tactics[id];
-        render();
+
+        const row = input.closest('.player-row');
+        const tag = row && row.querySelector('.status-tag');
+        if (tag) {
+          tag.className = `status-tag ${coming ? 'coming' : 'not-coming'}`;
+          tag.textContent = coming ? 'Coming' : 'Not Coming';
+        }
+        updateAttendanceSummary();
+        renderTactics();
         saveToFirebase();
       }
     });
