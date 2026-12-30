@@ -555,6 +555,12 @@
       background: rgba(255, 255, 255, 0.02);
       border: 1px dashed rgba(139, 155, 176, 0.22);
       min-height: 360px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sideline.return-ready {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.55);
     }
 
     .sideline-label {
@@ -702,11 +708,19 @@
       touch-action: none;
       user-select: none;
       z-index: 3;
+      will-change: left, top;
     }
 
-    .pitch-player:active {
+    .pitch-player.dragging {
       cursor: grabbing;
-      z-index: 10;
+      z-index: 20;
+      transform: translate(-50%, -50%) scale(1.08);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+    }
+
+    .pitch-player.dragging-out {
+      opacity: 0.55;
+      transform: translate(-50%, -50%) scale(0.95);
     }
 
     .pitch-player .token-circle {
@@ -1314,7 +1328,23 @@
     });
 
     // Smooth Pointer Dragging (desktop mouse & mobile touch)
+    const leftSidelineEl = document.querySelector('.sideline.left');
+    const rightSidelineEl = document.querySelector('.sideline.right');
     let dragState = null;
+    let pendingSnapshotData = null;
+
+    function clampPercent(v) {
+      return Math.max(6, Math.min(94, Math.round(v * 10) / 10));
+    }
+
+    function isInsideRect(x, y, rect, pad = 0) {
+      return (
+        x >= rect.left - pad &&
+        x <= rect.right + pad &&
+        y >= rect.top - pad &&
+        y <= rect.bottom + pad
+      );
+    }
 
     function createGhost(player, side, x, y) {
       const ghost = document.createElement('div');
@@ -1329,19 +1359,39 @@
       return ghost;
     }
 
+    function clearDragVisuals() {
+      pitchEl.classList.remove('drop-ready');
+      leftSidelineEl.classList.remove('return-ready');
+      rightSidelineEl.classList.remove('return-ready');
+    }
+
+    function applySnapshotData(data) {
+      if (data.match) matchInfo = data.match;
+      if (Array.isArray(data.players)) players = data.players;
+      if (data.tactics && typeof data.tactics === 'object') tactics = data.tactics;
+      render();
+      setLiveState(true, 'Live sync');
+    }
+
     document.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
       if (e.target.closest('[data-remove-id]')) return;
 
       const benchEl = e.target.closest('[data-bench-id]');
       const pitchedEl = e.target.closest('[data-pitch-id]');
       if (!benchEl && !pitchedEl) return;
 
-      const id = (benchEl || pitchedEl).getAttribute(benchEl ? 'data-bench-id' : 'data-pitch-id');
-      const side = (benchEl || pitchedEl).getAttribute('data-side') || 'left';
+      const targetEl = benchEl || pitchedEl;
+      const id = targetEl.getAttribute(benchEl ? 'data-bench-id' : 'data-pitch-id');
+      const side = targetEl.getAttribute('data-side') || 'left';
       const player = players.find((p) => p.id === id);
       if (!player) return;
 
+      e.preventDefault();
+      try { targetEl.setPointerCapture(e.pointerId); } catch (_) {}
+
       dragState = {
+        pointerId: e.pointerId,
         id,
         side,
         player,
@@ -1350,60 +1400,99 @@
         startY: e.clientY,
         moved: false,
         ghost: null,
-        sourceEl: benchEl || pitchedEl
+        sourceEl: targetEl,
+        lastX: null,
+        lastY: null
       };
     });
 
     document.addEventListener('pointermove', (e) => {
-      if (!dragState) return;
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      e.preventDefault();
+
       const dx = e.clientX - dragState.startX;
       const dy = e.clientY - dragState.startY;
+      const rect = pitchEl.getBoundingClientRect();
 
-      if (!dragState.moved && Math.hypot(dx, dy) > 6) {
+      if (!dragState.moved && Math.hypot(dx, dy) > 4) {
         dragState.moved = true;
-        dragState.sourceEl.style.opacity = '0.35';
-        dragState.ghost = createGhost(dragState.player, dragState.side, e.clientX, e.clientY);
-        pitchEl.classList.add('drop-ready');
+        if (dragState.source === 'bench') {
+          dragState.sourceEl.style.opacity = '0.3';
+          dragState.ghost = createGhost(dragState.player, dragState.side, e.clientX, e.clientY);
+          pitchEl.classList.add('drop-ready');
+        } else {
+          dragState.sourceEl.classList.add('dragging');
+        }
       }
 
-      if (dragState.moved && dragState.ghost) {
-        dragState.ghost.style.left = `${e.clientX}px`;
-        dragState.ghost.style.top = `${e.clientY}px`;
+      if (!dragState.moved) return;
+
+      const insidePitch = isInsideRect(e.clientX, e.clientY, rect, 0);
+
+      if (dragState.source === 'bench') {
+        if (dragState.ghost) {
+          dragState.ghost.style.left = `${e.clientX}px`;
+          dragState.ghost.style.top = `${e.clientY}px`;
+        }
+      } else {
+        // Move the actual player smoothly right on the pitch!
+        const rawX = ((e.clientX - rect.left) / rect.width) * 100;
+        const rawY = ((e.clientY - rect.top) / rect.height) * 100;
+        dragState.lastX = clampPercent(rawX);
+        dragState.lastY = clampPercent(rawY);
+        dragState.sourceEl.style.left = `${dragState.lastX}%`;
+        dragState.sourceEl.style.top = `${dragState.lastY}%`;
+
+        // If dragged outside pitch boundaries, show return-to-sideline cue
+        dragState.sourceEl.classList.toggle('dragging-out', !insidePitch);
+        leftSidelineEl.classList.toggle('return-ready', !insidePitch && dragState.side === 'left');
+        rightSidelineEl.classList.toggle('return-ready', !insidePitch && dragState.side === 'right');
       }
     });
 
-    document.addEventListener('pointerup', (e) => {
-      if (!dragState) return;
+    function finishDrag(e, cancelled = false) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
       const state = dragState;
       dragState = null;
 
       if (state.ghost) state.ghost.remove();
-      if (state.sourceEl) state.sourceEl.style.opacity = '';
-      pitchEl.classList.remove('drop-ready');
+      if (state.sourceEl) {
+        state.sourceEl.style.opacity = '';
+        state.sourceEl.classList.remove('dragging', 'dragging-out');
+        try { state.sourceEl.releasePointerCapture(state.pointerId); } catch (_) {}
+      }
+      clearDragVisuals();
 
-      if (!state.moved) {
+      if (cancelled) {
+        renderTactics();
+      } else if (!state.moved) {
         if (state.source === 'bench') {
           selectedBenchId = selectedBenchId === state.id ? null : state.id;
           renderTactics();
         }
-        return;
+      } else {
+        const rect = pitchEl.getBoundingClientRect();
+        const insidePitch = isInsideRect(e.clientX, e.clientY, rect, 0);
+
+        if (insidePitch) {
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          placePlayer(state.id, x, y, state.side);
+        } else if (state.source === 'pitch') {
+          // Dragged out of pitch -> return to outside sideline & auto-save
+          removePlayerFromPitch(state.id);
+        }
       }
 
-      const rect = pitchEl.getBoundingClientRect();
-      const insidePitch =
-        e.clientX >= rect.left &&
-        e.clientX <= rect.right &&
-        e.clientY >= rect.top &&
-        e.clientY <= rect.bottom;
-
-      if (insidePitch) {
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
-        placePlayer(state.id, x, y, state.side);
-      } else if (state.source === 'pitch') {
-        removePlayerFromPitch(state.id);
+      if (pendingSnapshotData) {
+        const queued = pendingSnapshotData;
+        pendingSnapshotData = null;
+        applySnapshotData(queued);
       }
-    });
+    }
+
+    document.addEventListener('pointerup', (e) => finishDrag(e, false));
+    document.addEventListener('pointercancel', (e) => finishDrag(e, true));
 
     // Live Firebase Firestore subscription
     render();
@@ -1415,11 +1504,11 @@
           return;
         }
         const data = snap.data();
-        if (data.match) matchInfo = data.match;
-        if (Array.isArray(data.players)) players = data.players;
-        if (data.tactics && typeof data.tactics === 'object') tactics = data.tactics;
-        render();
-        setLiveState(true, 'Live sync');
+        if (dragState) {
+          pendingSnapshotData = data;
+          return;
+        }
+        applySnapshotData(data);
       },
       (err) => {
         console.error('Firebase listener error:', err);
