@@ -100,7 +100,7 @@
     /* Top Nav Tabs */
     .nav-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -114,15 +114,16 @@
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      padding: 10px 12px;
+      padding: 10px 8px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
+      white-space: nowrap;
       transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
 
@@ -431,6 +432,165 @@
       letter-spacing: 0.05em;
       line-height: 1;
       margin-top: 1px;
+    }
+
+    /* High Pass Voting */
+    .hp-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(139, 92, 246, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hp-banner h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hp-banner p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .hp-banner-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .game-pill {
+      background: rgba(11, 17, 23, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7dd3fc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .next-game-btn {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .next-game-btn:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    .next-game-btn:active {
+      transform: scale(0.96);
+    }
+
+    .voter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .voter-select-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 200px;
+    }
+
+    .voter-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .voter-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .voter-status.ready {
+      background: var(--green-soft);
+      color: #34d399;
+    }
+
+    .voter-status.locked {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .vote-btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .vote-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+    }
+
+    .vote-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .vote-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      background: #2b3949;
+      color: var(--muted);
+    }
+
+    .vote-btn.voted-target {
+      opacity: 1;
+      background: var(--green-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .hp-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hp-count {
+      min-width: 48px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      font-variant-numeric: tabular-nums;
     }
 
     @keyframes pulse {
@@ -1279,8 +1439,9 @@
     </header>
 
     <nav class="nav-tabs" aria-label="Main navigation">
-      <button id="tab-squad" class="nav-tab active" type="button" data-tab="squad">⚽ Squad & Tactics</button>
-      <button id="tab-scoreboard" class="nav-tab" type="button" data-tab="scoreboard">🏆 Scoreboard</button>
+      <button id="tab-squad" class="nav-tab active" type="button" data-tab="squad">⚽ Squad</button>
+      <button id="tab-scoreboard" class="nav-tab" type="button" data-tab="scoreboard">🏆 Goals</button>
+      <button id="tab-highpass" class="nav-tab" type="button" data-tab="highpass">🎯 High Pass</button>
     </nav>
 
     <div id="view-squad" class="tab-view">
@@ -1422,6 +1583,35 @@
         <ul id="scoreboard-list" class="player-list"></ul>
       </section>
     </div>
+
+    <div id="view-highpass" class="tab-view hidden">
+      <section class="hp-banner" aria-label="High Pass voting header">
+        <div>
+          <h2>🎯 High Pass Award</h2>
+          <p>1 vote per player after each Pathivara Futsal game · Unlocks after next game</p>
+        </div>
+        <div class="hp-banner-right">
+          <span id="hp-game-pill" class="game-pill">Game #1</span>
+          <button id="next-game-btn" class="next-game-btn" type="button">▶ Next Game</button>
+        </div>
+      </section>
+
+      <section class="voter-bar" aria-label="Select voter">
+        <div class="voter-select-group">
+          <label class="voter-label" for="voter-select">Your Name:</label>
+          <select id="voter-select" class="pos-select" style="flex:1;max-width:210px;"></select>
+        </div>
+        <span id="voter-status" class="voter-status ready">1 vote left for Game #1</span>
+      </section>
+
+      <section class="card" aria-label="High Pass leaderboard">
+        <div class="col-header">
+          <span>Rank & Player</span>
+          <span>Votes</span>
+        </div>
+        <ul id="highpass-list" class="player-list"></ul>
+      </section>
+    </div>
   </main>
 
   <script type="module">
@@ -1499,12 +1689,19 @@
     const newPosSelect = document.getElementById('new-player-pos');
     const tabSquadBtn = document.getElementById('tab-squad');
     const tabScoreBtn = document.getElementById('tab-scoreboard');
+    const tabHighPassBtn = document.getElementById('tab-highpass');
     const viewSquadEl = document.getElementById('view-squad');
     const viewScoreEl = document.getElementById('view-scoreboard');
+    const viewHighPassEl = document.getElementById('view-highpass');
     const scoreboardListEl = document.getElementById('scoreboard-list');
     const totalGoalsPillEl = document.getElementById('total-goals-pill');
     const topPodiumEl = document.getElementById('top-scorers-podium');
     const posFiltersEl = document.getElementById('pos-filters');
+    const hpGamePillEl = document.getElementById('hp-game-pill');
+    const nextGameBtn = document.getElementById('next-game-btn');
+    const voterSelectEl = document.getElementById('voter-select');
+    const voterStatusEl = document.getElementById('voter-status');
+    const highpassListEl = document.getElementById('highpass-list');
 
     const POSITIONS = ['Striker', 'LW', 'RW', 'MF', 'CB', 'GK', 'All-Rounder'];
 
@@ -1512,6 +1709,8 @@
     let players = [...INITIAL_STATE.players];
     let tactics = {};
     let arrows = [];
+    let highPass = { gameNumber: 1, voters: {} };
+    let selectedVoterId = localStorage.getItem('futsal_voter_id') || '';
     let selectedBenchId = null;
     let editingPlayerId = null;
     let activeTab = 'squad';
@@ -1571,6 +1770,7 @@
           players,
           tactics,
           arrows,
+          highPass,
           updatedAt: Date.now()
         });
         setLiveState(true, 'Live sync');
@@ -1907,10 +2107,87 @@
       }).join('');
     }
 
+    function renderHighPass() {
+      const gameNum = Number(highPass.gameNumber) || 1;
+      const voters = (highPass.voters && typeof highPass.voters === 'object') ? highPass.voters : {};
+      hpGamePillEl.textContent = `Game #${gameNum}`;
+
+      // Populate voter dropdown
+      const optionsHtml = `<option value="">-- Select your name --</option>` + players.map((p) => `
+        <option value="${escapeHtml(p.id)}" ${selectedVoterId === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.position)})</option>
+      `).join('');
+      voterSelectEl.innerHTML = optionsHtml;
+
+      const deviceVoteKey = `futsal_hp_voted_g${gameNum}`;
+      const deviceVotedFor = localStorage.getItem(deviceVoteKey) || '';
+      const playerVotedFor = selectedVoterId ? (voters[selectedVoterId] || '') : '';
+      const votedForId = playerVotedFor || deviceVotedFor;
+      const hasVotedThisGame = Boolean(votedForId);
+
+      if (!selectedVoterId && !deviceVotedFor) {
+        voterStatusEl.className = 'voter-status ready';
+        voterStatusEl.textContent = `Pick your name to vote (Game #${gameNum})`;
+      } else if (hasVotedThisGame) {
+        const votedPlayer = players.find((p) => p.id === votedForId);
+        voterStatusEl.className = 'voter-status locked';
+        voterStatusEl.textContent = `✓ Voted ${votedPlayer ? votedPlayer.name : ''} · Next vote after Game #${gameNum + 1}`;
+      } else {
+        voterStatusEl.className = 'voter-status ready';
+        voterStatusEl.textContent = `1 vote ready for Game #${gameNum}`;
+      }
+
+      const ranked = [...players].sort((a, b) => {
+        const diff = (Number(b.highPassVotes) || 0) - (Number(a.highPassVotes) || 0);
+        if (diff !== 0) return diff;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+
+      highpassListEl.innerHTML = ranked.map((p, idx) => {
+        const origIdx = players.findIndex((x) => x.id === p.id);
+        const bg = AVATAR_COLORS[(origIdx >= 0 ? origIdx : idx) % AVATAR_COLORS.length];
+        const votes = Number(p.highPassVotes) || 0;
+        const rankNum = idx + 1;
+        const rankClass = rankNum <= 3 ? `rank-${rankNum}` : '';
+        const rankDisplay = rankNum === 1 ? '🥇' : rankNum === 2 ? '🥈' : rankNum === 3 ? '🥉' : `#${rankNum}`;
+
+        const isSelf = selectedVoterId === p.id;
+        const isVotedTarget = hasVotedThisGame && votedForId === p.id;
+        const disabled = !selectedVoterId || hasVotedThisGame || isSelf;
+        const btnLabel = isVotedTarget ? '✓ Voted' : isSelf ? 'You' : '🎯 Vote';
+
+        return `
+          <li class="score-row">
+            <div class="rank-badge ${rankClass}">${rankDisplay}</div>
+            <div class="player-info">
+              <div class="avatar" style="background: ${bg}">${escapeHtml(getInitials(p.name))}</div>
+              <div class="player-text">
+                <div class="player-name">${escapeHtml(p.name)}</div>
+                <div class="player-pos">${escapeHtml(p.position)}</div>
+              </div>
+            </div>
+            <div class="hp-right">
+              <div class="hp-count">
+                ${votes}
+                <span class="goal-unit">vote${votes === 1 ? '' : 's'}</span>
+              </div>
+              <button
+                class="vote-btn ${isVotedTarget ? 'voted-target' : ''}"
+                type="button"
+                data-hp-vote="${escapeHtml(p.id)}"
+                ${disabled ? 'disabled' : ''}>
+                ${btnLabel}
+              </button>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
     function render() {
       renderAttendance();
       renderTactics();
       renderScoreboard();
+      renderHighPass();
     }
 
     function placePlayer(id, x, y, side) {
@@ -2027,12 +2304,58 @@
       activeTab = tab;
       tabSquadBtn.classList.toggle('active', tab === 'squad');
       tabScoreBtn.classList.toggle('active', tab === 'scoreboard');
+      tabHighPassBtn.classList.toggle('active', tab === 'highpass');
       viewSquadEl.classList.toggle('hidden', tab !== 'squad');
       viewScoreEl.classList.toggle('hidden', tab !== 'scoreboard');
+      viewHighPassEl.classList.toggle('hidden', tab !== 'highpass');
     }
 
     tabSquadBtn.addEventListener('click', () => setTab('squad'));
     tabScoreBtn.addEventListener('click', () => setTab('scoreboard'));
+    tabHighPassBtn.addEventListener('click', () => setTab('highpass'));
+
+    // High Pass voting handlers
+    voterSelectEl.addEventListener('change', () => {
+      selectedVoterId = voterSelectEl.value;
+      if (selectedVoterId) {
+        localStorage.setItem('futsal_voter_id', selectedVoterId);
+      } else {
+        localStorage.removeItem('futsal_voter_id');
+      }
+      renderHighPass();
+    });
+
+    highpassListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-hp-vote]');
+      if (!btn || btn.disabled) return;
+      const targetId = btn.getAttribute('data-hp-vote');
+      const gameNum = Number(highPass.gameNumber) || 1;
+      const deviceVoteKey = `futsal_hp_voted_g${gameNum}`;
+
+      if (!selectedVoterId || targetId === selectedVoterId) return;
+      if (!highPass.voters || typeof highPass.voters !== 'object') highPass.voters = {};
+      if (highPass.voters[selectedVoterId] || localStorage.getItem(deviceVoteKey)) return;
+
+      const target = players.find((p) => p.id === targetId);
+      if (!target) return;
+
+      target.highPassVotes = (Number(target.highPassVotes) || 0) + 1;
+      highPass.voters[selectedVoterId] = targetId;
+      localStorage.setItem(deviceVoteKey, targetId);
+
+      renderHighPass();
+      saveToFirebase();
+    });
+
+    nextGameBtn.addEventListener('click', () => {
+      const nextNum = (Number(highPass.gameNumber) || 1) + 1;
+      if (!confirm(`Start Game #${nextNum} and unlock 1 fresh High Pass vote for everyone? (All past votes stay saved!)`)) {
+        return;
+      }
+      highPass = { gameNumber: nextNum, voters: {} };
+      renderHighPass();
+      saveToFirebase();
+    });
 
     // Scoreboard position filter & +/- goal buttons
     posFiltersEl.addEventListener('click', (e) => {
@@ -2172,6 +2495,7 @@
       if (Array.isArray(data.players)) players = data.players;
       if (data.tactics && typeof data.tactics === 'object') tactics = data.tactics;
       if (Array.isArray(data.arrows)) arrows = data.arrows;
+      if (data.highPass && typeof data.highPass === 'object') highPass = data.highPass;
       render();
       setLiveState(true, 'Live sync');
     }
