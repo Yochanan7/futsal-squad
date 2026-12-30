@@ -1,0 +1,12 @@
+{
+  "name": "futsal-live-roster",
+  "version": "1.0.0",
+  "description": "Lightweight live-synced futsal attendance tracker for mobile and desktop",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

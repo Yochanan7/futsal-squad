@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: futsal-squad
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: npm start
+    envVars:
+      - key: GIST_ID
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false

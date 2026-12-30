@@ -1,0 +1,95 @@
+{
+  "match": {
+    "venue": "Pathivara Futsal",
+    "time": "1:00 PM – 2:00 PM"
+  },
+  "players": [
+    {
+      "id": "rijan",
+      "name": "Rijan",
+      "position": "CB",
+      "coming": true,
+      "side": "left",
+      "avatar": ""
+    },
+    {
+      "id": "alson",
+      "name": "Alson",
+      "position": "Striker",
+      "coming": true,
+      "side": "right",
+      "avatar": ""
+    },
+    {
+      "id": "aditya",
+      "name": "Aditya",
+      "position": "CB",
+      "coming": false,
+      "side": "left",
+      "avatar": ""
+    },
+    {
+      "id": "sudip",
+      "name": "Sudip",
+      "position": "LW",
+      "coming": true,
+      "side": "right",
+      "avatar": ""
+    },
+    {
+      "id": "john",
+      "name": "John",
+      "position": "LW",
+      "coming": false,
+      "side": "left",
+      "avatar": ""
+    },
+    {
+      "id": "anup",
+      "name": "Anup",
+      "position": "GK",
+      "coming": true,
+      "side": "right",
+      "avatar": ""
+    },
+    {
+      "id": "yugal",
+      "name": "Yugal",
+      "position": "RW",
+      "coming": false,
+      "side": "left",
+      "avatar": ""
+    },
+    {
+      "id": "aryan",
+      "name": "Aryan",
+      "position": "CB",
+      "coming": true,
+      "side": "right",
+      "avatar": ""
+    },
+    {
+      "id": "kiran",
+      "name": "Kiran",
+      "position": "MF",
+      "coming": false,
+      "side": "left",
+      "avatar": ""
+    },
+    {
+      "id": "rushan",
+      "name": "Rushan",
+      "position": "CB",
+      "coming": true,
+      "side": "right",
+      "avatar": ""
+    }
+  ],
+  "tactics": {
+    "alson": {
+      "x": 51.1,
+      "y": 6,
+      "side": "right"
+    }
+  }
+}

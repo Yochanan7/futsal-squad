@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Futsal Squad — Live Attendance & Tactics</title>
+  <style>
+    :root {
+      --bg: #0b1117;
+      --surface: #131b24;
+      --surface-hover: #18222e;
+      --border: #223040;
+      --text: #f0f6fc;
+      --muted: #8b9bb0;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.12);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.12);
+      --team-a: #38bdf8;
+      --team-b: #f59e0b;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #13222b 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 20px 14px 48px;
+      line-height: 1.4;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+
+    .title-group h1 {
+      font-size: clamp(1.25rem, 4vw, 1.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    .live-dot.offline {
+      background: #f59e0b;
+      animation: none;
+      box-shadow: none;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Match details + team summary */
+    .info-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .match-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(34, 48, 64, 0.7);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .meta-icon {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .meta-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+
+    .meta-value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-box.coming {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .stat-box.not-coming {
+      background: var(--red-soft);
+      border-color: rgba(244, 63, 94, 0.2);
+    }
+
+    .stat-box.total {
+      background: var(--blue-soft);
+      border-color: rgba(56, 189, 248, 0.22);
+    }
+
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .stat-box.coming .stat-num { color: #34d399; }
+    .stat-box.not-coming .stat-num { color: #fb7185; }
+    .stat-box.total .stat-num { color: #7dd3fc; }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      margin-bottom: 18px;
+    }
+
+    .col-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: 12px 18px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .player-list {
+      list-style: none;
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 18px;
+      border-bottom: 1px solid rgba(34, 48, 64, 0.65);
+      transition: background 0.15s ease;
+    }
+
+    .player-row:last-child {
+      border-bottom: none;
+    }
+
+    .player-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      user-select: none;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .player-text {
+      min-width: 0;
+    }
+
+    .player-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-pos {
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .edit-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .edit-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    /* Add / Edit player inline bar */
+    .add-player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 13px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      align-items: center;
+    }
+
+    .text-input,
+    .pos-select {
+      background: #0d141c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus,
+    .pos-select:focus {
+      border-color: var(--green);
+    }
+
+    .text-input {
+      flex: 1 1 160px;
+      min-width: 130px;
+    }
+
+    .pos-select {
+      flex: 0 1 125px;
+      min-width: 104px;
+    }
+
+    .add-btn {
+      background: var(--green);
+      color: #062117;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    .inline-edit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .inline-edit-row .text-input {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .inline-edit-row .pos-select {
+      padding: 6px 8px;
+      font-size: 0.85rem;
+    }
+
+    .mini-btn {
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .mini-btn.save {
+      background: var(--green);
+      color: #062117;
+      border-color: transparent;
+    }
+
+    .mini-btn.danger {
+      background: var(--red-soft);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .status-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      min-width: 88px;
+      text-align: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .status-tag.coming {
+      background: var(--green-soft);
+      color: #34d399;
+    }
+
+    .status-tag.not-coming {
+      background: var(--red-soft);
+      color: #fb7185;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2b3949;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--green);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .switch input:focus-visible + .slider {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    /* ================= TACTICS BOARD ================= */
+    .tactics-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .tactics-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tactics-title h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tactics-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #364b63;
+    }
+
+    .tactics-layout {
+      display: grid;
+      grid-template-columns: 74px 1fr 74px;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .sideline {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(139, 155, 176, 0.22);
+      min-height: 360px;
+    }
+
+    .sideline-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sideline.left .sideline-label {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .sideline.right .sideline-label {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .sideline-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .sideline-empty {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-align: center;
+      opacity: 0.65;
+      margin-top: 12px;
+      padding: 0 4px;
+    }
+
+    .bench-token {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .bench-token:active {
+      cursor: grabbing;
+      transform: scale(0.95);
+    }
+
+    .bench-token.selected .token-circle {
+      box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--green);
+      transform: scale(1.06);
+    }
+
+    .token-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #fff;
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .token-circle.side-left {
+      background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+      border-color: #bae6fd;
+    }
+
+    .token-circle.side-right {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fde68a;
+    }
+
+    .token-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text);
+      max-width: 66px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .token-pos {
+      font-size: 0.6rem;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    /* Futsal Pitch */
+    .pitch {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      aspect-ratio: 3 / 4;
+      border-radius: 14px;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          #14532d 0px,
+          #14532d 36px,
+          #166534 36px,
+          #166534 72px
+        );
+      border: 2.5px solid rgba(255, 255, 255, 0.78);
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .pitch.drop-ready {
+      box-shadow: inset 0 0 0 3px rgba(52, 211, 153, 0.75), inset 0 0 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .pitch-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+
+    .pitch-player {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      z-index: 3;
+    }
+
+    .pitch-player:active {
+      cursor: grabbing;
+      z-index: 10;
+    }
+
+    .pitch-player .token-circle {
+      width: 42px;
+      height: 42px;
+      font-size: 0.8rem;
+      position: relative;
+    }
+
+    .pitch-player .token-name {
+      background: rgba(11, 17, 23, 0.85);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      max-width: 84px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      line-height: 1.2;
+    }
+
+    .pitch-player .pitch-pos {
+      background: rgba(11, 17, 23, 0.78);
+      color: #cbd5e1;
+      font-size: 0.58rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+    }
+
+    .remove-chip {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #0b1117;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      z-index: 5;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.08);
+      z-index: 9999;
+      opacity: 0.94;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 14px 10px 36px;
+      }
+      .info-panel {
+        padding: 12px;
+      }
+      .col-header,
+      .player-row {
+        padding-left: 13px;
+        padding-right: 13px;
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 0.85rem;
+      }
+      .status-tag {
+        min-width: 78px;
+        font-size: 0.72rem;
+        padding: 4px 7px;
+      }
+      .toggle-wrap {
+        gap: 8px;
+      }
+      .stat-num {
+        font-size: 1.2rem;
+      }
+      .tactics-card {
+        padding: 12px 10px;
+      }
+      .tactics-layout {
+        grid-template-columns: 56px 1fr 56px;
+        gap: 7px;
+      }
+      .sideline {
+        min-height: 310px;
+        padding: 8px 2px;
+        gap: 8px;
+      }
+      .pitch {
+        min-height: 310px;
+      }
+      .token-circle,
+      .pitch-player .token-circle {
+        width: 36px;
+        height: 36px;
+        font-size: 0.74rem;
+      }
+      .token-name {
+        font-size: 0.63rem;
+        max-width: 52px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="title-group">
+        <h1>⚽ Futsal Squad</h1>
+        <p class="subtitle">Tap to toggle who's playing</p>
+      </div>
+      <span class="live-badge">
+        <span id="live-dot" class="live-dot"></span>
+        <span id="live-text">Connecting...</span>
+      </span>
+    </header>
+
+    <section class="info-panel" aria-label="Match details and team count">
+      <div class="match-meta">
+        <div class="meta-item">
+          <span class="meta-icon">📍</span>
+          <span class="meta-label">Venue</span>
+          <span id="match-venue" class="meta-value">Pathivara Futsal</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-icon">🕐</span>
+          <span class="meta-label">Time</span>
+          <span id="match-time" class="meta-value">1:00 PM – 2:00 PM</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box coming">
+          <div id="coming-count" class="stat-num">0</div>
+          <div class="stat-label">Coming</div>
+        </div>
+        <div class="stat-box not-coming">
+          <div id="not-coming-count" class="stat-num">0</div>
+          <div class="stat-label">Not Coming</div>
+        </div>
+        <div class="stat-box total">
+          <div id="total-count" class="stat-num">0</div>
+          <div class="stat-label">Total Team</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Player availability">
+      <div class="col-header">
+        <span>Player</span>
+        <span>Status</span>
+      </div>
+      <ul id="player-list" class="player-list"></ul>
+      <form id="add-player-form" class="add-player-bar" autocomplete="off">
+        <input
+          id="new-player-name"
+          class="text-input"
+          type="text"
+          placeholder="Add your name..."
+          maxlength="40"
+          required
+        />
+        <select id="new-player-pos" class="pos-select" aria-label="Position">
+          <option value="Striker">Striker</option>
+          <option value="LW">LW</option>
+          <option value="RW">RW</option>
+          <option value="MF" selected>MF</option>
+          <option value="CB">CB</option>
+          <option value="GK">GK</option>
+          <option value="All-Rounder">All-Rounder</option>
+        </select>
+        <button class="add-btn" type="submit">+ Add Me</button>
+      </form>
+    </section>
+
+    <section class="tactics-card" aria-label="Futsal tactics board">
+      <div class="tactics-header">
+        <div class="tactics-title">
+          <h2>📋 Match Tactics</h2>
+          <p class="tactics-hint">Drag (or tap) players from Left/Right onto the pitch</p>
+        </div>
+        <button id="reset-tactics" class="reset-btn" type="button">Reset Pitch</button>
+      </div>
+
+      <div class="tactics-layout">
+        <div class="sideline left">
+          <span id="left-label" class="sideline-label">Team A</span>
+          <div id="left-bench" class="sideline-list"></div>
+        </div>
+
+        <div id="pitch" class="pitch" aria-label="Futsal field">
+          <svg class="pitch-svg" viewBox="0 0 300 400" preserveAspectRatio="none">
+            <!-- Center line & circle -->
+            <line x1="0" y1="200" x2="300" y2="200" stroke="#fff" stroke-width="2" />
+            <circle cx="150" cy="200" r="36" fill="none" stroke="#fff" stroke-width="2" />
+            <circle cx="150" cy="200" r="3" fill="#fff" />
+            <!-- Top penalty arc & goal -->
+            <path d="M 85 0 A 65 55 0 0 0 215 0" fill="none" stroke="#fff" stroke-width="2" />
+            <rect x="115" y="0" width="70" height="14" fill="none" stroke="#fff" stroke-width="2" />
+            <!-- Bottom penalty arc & goal -->
+            <path d="M 85 400 A 65 55 0 0 1 215 400" fill="none" stroke="#fff" stroke-width="2" />
+            <rect x="115" y="386" width="70" height="14" fill="none" stroke="#fff" stroke-width="2" />
+          </svg>
+          <div id="pitch-players"></div>
+        </div>
+
+        <div class="sideline right">
+          <span id="right-label" class="sideline-label">Team B</span>
+          <div id="right-bench" class="sideline-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const AVATAR_COLORS = [
+      'linear-gradient(135deg, #0ea5e9, #2563eb)',
+      'linear-gradient(135deg, #10b981, #059669)',
+      'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+      'linear-gradient(135deg, #f59e0b, #d97706)',
+      'linear-gradient(135deg, #ec4899, #db2777)',
+      'linear-gradient(135deg, #14b8a6, #0d9488)',
+      'linear-gradient(135deg, #6366f1, #4f46e5)',
+      'linear-gradient(135deg, #f97316, #ea580c)',
+      'linear-gradient(135deg, #06b6d4, #0891b2)'
+    ];
+
+    const listEl = document.getElementById('player-list');
+    const comingEl = document.getElementById('coming-count');
+    const notComingEl = document.getElementById('not-coming-count');
+    const totalEl = document.getElementById('total-count');
+    const venueEl = document.getElementById('match-venue');
+    const timeEl = document.getElementById('match-time');
+    const liveDot = document.getElementById('live-dot');
+    const liveText = document.getElementById('live-text');
+
+    const leftBenchEl = document.getElementById('left-bench');
+    const rightBenchEl = document.getElementById('right-bench');
+    const leftLabelEl = document.getElementById('left-label');
+    const rightLabelEl = document.getElementById('right-label');
+    const pitchEl = document.getElementById('pitch');
+    const pitchPlayersEl = document.getElementById('pitch-players');
+    const resetBtn = document.getElementById('reset-tactics');
+    const addForm = document.getElementById('add-player-form');
+    const newNameInput = document.getElementById('new-player-name');
+    const newPosSelect = document.getElementById('new-player-pos');
+
+    const POSITIONS = ['Striker', 'LW', 'RW', 'MF', 'CB', 'GK', 'All-Rounder'];
+
+    let matchInfo = { venue: 'Pathivara Futsal', time: '1:00 PM – 2:00 PM' };
+    let players = [];
+    let tactics = {};
+    let selectedBenchId = null;
+    let editingPlayerId = null;
+
+    function getInitials(name) {
+      return (name || '?')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() || '')
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function getComingSideMap() {
+      const sideMap = new Map();
+      const comingPlayers = players.filter((p) => p.coming);
+      comingPlayers.forEach((p, idx) => {
+        sideMap.set(p.id, idx % 2 === 0 ? 'left' : 'right');
+      });
+      return sideMap;
+    }
+
+    function renderAttendance() {
+      const total = players.length;
+      const comingCount = players.filter((p) => p.coming).length;
+      const notComingCount = total - comingCount;
+
+      venueEl.textContent = matchInfo.venue || 'Pathivara Futsal';
+      timeEl.textContent = matchInfo.time || '1:00 PM – 2:00 PM';
+      comingEl.textContent = comingCount;
+      notComingEl.textContent = notComingCount;
+      totalEl.textContent = total;
+
+      listEl.innerHTML = players.map((p, idx) => {
+        const bg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+        const avatarContent = p.avatar
+          ? `<img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.name)}" />`
+          : escapeHtml(getInitials(p.name));
+
+        if (editingPlayerId === p.id) {
+          const posOptions = POSITIONS.includes(p.position)
+            ? POSITIONS
+            : [p.position, ...POSITIONS];
+          return `
+            <li class="player-row" data-id="${escapeHtml(p.id)}">
+              <form class="inline-edit-row" data-edit-form="${escapeHtml(p.id)}">
+                <input class="text-input" name="name" value="${escapeHtml(p.name)}" maxlength="40" required />
+                <select class="pos-select" name="position">
+                  ${posOptions.map((pos) => `<option value="${escapeHtml(pos)}" ${pos === p.position ? 'selected' : ''}>${escapeHtml(pos)}</option>`).join('')}
+                </select>
+                <button class="mini-btn save" type="submit">Save</button>
+                <button class="mini-btn" type="button" data-cancel-edit>Cancel</button>
+                <button class="mini-btn danger" type="button" data-delete-id="${escapeHtml(p.id)}" title="Remove player">Delete</button>
+              </form>
+            </li>
+          `;
+        }
+
+        return `
+          <li class="player-row" data-id="${escapeHtml(p.id)}">
+            <div class="player-info">
+              <div class="avatar" style="background: ${bg}">${avatarContent}</div>
+              <div class="player-text">
+                <div class="player-name">${escapeHtml(p.name)}</div>
+                <div class="player-pos">${escapeHtml(p.position)}</div>
+              </div>
+              <button class="edit-btn" type="button" data-edit-id="${escapeHtml(p.id)}" title="Edit name or position">✎</button>
+            </div>
+            <div class="toggle-wrap">
+              <span class="status-tag ${p.coming ? 'coming' : 'not-coming'}">
+                ${p.coming ? 'Coming' : 'Not Coming'}
+              </span>
+              <label class="switch" aria-label="Toggle ${escapeHtml(p.name)} coming status">
+                <input type="checkbox" ${p.coming ? 'checked' : ''} data-toggle-id="${escapeHtml(p.id)}" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderTactics() {
+      const leftRemaining = [];
+      const rightRemaining = [];
+      const onPitch = [];
+      const sideMap = getComingSideMap();
+
+      players.forEach((p) => {
+        if (!p.coming) return;
+        const side = sideMap.get(p.id) || 'left';
+        const placed = tactics[p.id];
+        if (placed) {
+          onPitch.push({ player: p, x: placed.x, y: placed.y, side: placed.side || side });
+        } else if (side === 'left') {
+          leftRemaining.push({ player: p, side });
+        } else {
+          rightRemaining.push({ player: p, side });
+        }
+      });
+
+      if (selectedBenchId && !players.some((p) => p.id === selectedBenchId && p.coming && !tactics[p.id])) {
+        selectedBenchId = null;
+      }
+
+      leftLabelEl.textContent = `Left (${leftRemaining.length})`;
+      rightLabelEl.textContent = `Right (${rightRemaining.length})`;
+      pitchEl.classList.toggle('drop-ready', Boolean(selectedBenchId));
+
+      const renderBenchItem = ({ player, side }) => `
+        <div class="bench-token ${selectedBenchId === player.id ? 'selected' : ''}"
+             data-bench-id="${escapeHtml(player.id)}"
+             data-side="${side}"
+             title="Drag or tap to place ${escapeHtml(player.name)}">
+          <div class="token-circle side-${side}">${escapeHtml(getInitials(player.name))}</div>
+          <span class="token-name">${escapeHtml(player.name)}</span>
+          <span class="token-pos">${escapeHtml(player.position)}</span>
+        </div>
+      `;
+
+      leftBenchEl.innerHTML = leftRemaining.length
+        ? leftRemaining.map(renderBenchItem).join('')
+        : '<div class="sideline-empty">All on pitch</div>';
+
+      rightBenchEl.innerHTML = rightRemaining.length
+        ? rightRemaining.map(renderBenchItem).join('')
+        : '<div class="sideline-empty">All on pitch</div>';
+
+      pitchPlayersEl.innerHTML = onPitch.map(({ player, x, y, side }) => `
+        <div class="pitch-player"
+             data-pitch-id="${escapeHtml(player.id)}"
+             data-side="${side}"
+             style="left: ${x}%; top: ${y}%;">
+          <div class="token-circle side-${side}">
+            ${escapeHtml(getInitials(player.name))}
+            <button class="remove-chip" type="button" data-remove-id="${escapeHtml(player.id)}" title="Return to sideline">×</button>
+          </div>
+          <span class="token-name">${escapeHtml(player.name)}</span>
+          <span class="pitch-pos">${escapeHtml(player.position)}</span>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      renderAttendance();
+      renderTactics();
+    }
+
+    function applyState(data) {
+      if (data.match) matchInfo = data.match;
+      if (Array.isArray(data.players)) players = data.players;
+      if (data.tactics && typeof data.tactics === 'object') tactics = data.tactics;
+      render();
+    }
+
+    async function sendTactics(payload) {
+      try {
+        const res = await fetch('/api/tactics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Tactics sync failed');
+      } catch (err) {
+        console.error(err);
+        setLiveState(false, 'Reconnecting...');
+      }
+    }
+
+    function placePlayer(id, x, y, side) {
+      const clamp = (v) => Math.max(6, Math.min(94, Math.round(v * 10) / 10));
+      const cx = clamp(x);
+      const cy = clamp(y);
+      tactics[id] = { x: cx, y: cy, side };
+      selectedBenchId = null;
+      renderTactics();
+      sendTactics({ action: 'place', id, x: cx, y: cy, side });
+    }
+
+    function removePlayerFromPitch(id) {
+      delete tactics[id];
+      renderTactics();
+      sendTactics({ action: 'remove', id });
+    }
+
+    // Attendance toggle handler
+    listEl.addEventListener('change', async (e) => {
+      const input = e.target;
+      if (!input.matches('input[data-toggle-id]')) return;
+
+      const id = input.getAttribute('data-toggle-id');
+      const coming = input.checked;
+
+      const target = players.find((p) => p.id === id);
+      if (target) {
+        target.coming = coming;
+        if (!coming) delete tactics[id];
+        render();
+      }
+
+      try {
+        const res = await fetch('/api/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, coming })
+        });
+        if (!res.ok) throw new Error('Sync failed');
+      } catch (err) {
+        console.error(err);
+        setLiveState(false, 'Reconnecting...');
+      }
+    });
+
+    // Add new player form
+    addForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = newNameInput.value.trim();
+      const position = newPosSelect.value;
+      if (!name) return;
+
+      newNameInput.value = '';
+      try {
+        const res = await fetch('/api/players/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, position })
+        });
+        if (!res.ok) throw new Error('Add failed');
+      } catch (err) {
+        console.error(err);
+        setLiveState(false, 'Reconnecting...');
+      }
+    });
+
+    // Inline edit / delete player actions
+    listEl.addEventListener('click', async (e) => {
+      const editBtn = e.target.closest('[data-edit-id]');
+      if (editBtn) {
+        editingPlayerId = editBtn.getAttribute('data-edit-id');
+        renderAttendance();
+        const input = listEl.querySelector('form[data-edit-form] input[name="name"]');
+        if (input) input.focus();
+        return;
+      }
+
+      if (e.target.closest('[data-cancel-edit]')) {
+        editingPlayerId = null;
+        renderAttendance();
+        return;
+      }
+
+      const deleteBtn = e.target.closest('[data-delete-id]');
+      if (deleteBtn) {
+        const id = deleteBtn.getAttribute('data-delete-id');
+        editingPlayerId = null;
+        try {
+          await fetch('/api/players/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    });
+
+    listEl.addEventListener('submit', async (e) => {
+      const form = e.target.closest('form[data-edit-form]');
+      if (!form) return;
+      e.preventDefault();
+
+      const id = form.getAttribute('data-edit-form');
+      const name = form.querySelector('input[name="name"]').value.trim();
+      const position = form.querySelector('select[name="position"]').value;
+      if (!name) return;
+
+      editingPlayerId = null;
+      try {
+        await fetch('/api/players/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, name, position })
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    // Reset pitch button
+    resetBtn.addEventListener('click', () => {
+      tactics = {};
+      selectedBenchId = null;
+      renderTactics();
+      sendTactics({ action: 'reset' });
+    });
+
+    // Tap pitch to place a selected sideline player (great for mobile!)
+    pitchEl.addEventListener('click', (e) => {
+      if (!selectedBenchId) return;
+      if (e.target.closest('.pitch-player')) return;
+      const rect = pitchEl.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      const sideMap = getComingSideMap();
+      if (!sideMap.has(selectedBenchId)) return;
+      placePlayer(selectedBenchId, x, y, sideMap.get(selectedBenchId));
+    });
+
+    // Remove button on pitched player
+    pitchPlayersEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove-id]');
+      if (!btn) return;
+      e.stopPropagation();
+      removePlayerFromPitch(btn.getAttribute('data-remove-id'));
+    });
+
+    // Smooth Pointer Dragging (works on both desktop mouse & mobile touch!)
+    let dragState = null;
+
+    function createGhost(player, side, x, y) {
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.innerHTML = `
+        <div class="token-circle side-${side}">${escapeHtml(getInitials(player.name))}</div>
+        <span class="token-name" style="background:rgba(11,17,23,0.85);padding:1px 6px;border-radius:999px;">${escapeHtml(player.name)}</span>
+      `;
+      ghost.style.left = `${x}px`;
+      ghost.style.top = `${y}px`;
+      document.body.appendChild(ghost);
+      return ghost;
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('[data-remove-id]')) return;
+
+      const benchEl = e.target.closest('[data-bench-id]');
+      const pitchedEl = e.target.closest('[data-pitch-id]');
+      if (!benchEl && !pitchedEl) return;
+
+      const id = (benchEl || pitchedEl).getAttribute(benchEl ? 'data-bench-id' : 'data-pitch-id');
+      const side = (benchEl || pitchedEl).getAttribute('data-side') || 'left';
+      const player = players.find((p) => p.id === id);
+      if (!player) return;
+
+      dragState = {
+        id,
+        side,
+        player,
+        source: benchEl ? 'bench' : 'pitch',
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false,
+        ghost: null,
+        sourceEl: benchEl || pitchedEl
+      };
+    });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+
+      if (!dragState.moved && Math.hypot(dx, dy) > 6) {
+        dragState.moved = true;
+        dragState.sourceEl.style.opacity = '0.35';
+        dragState.ghost = createGhost(dragState.player, dragState.side, e.clientX, e.clientY);
+        pitchEl.classList.add('drop-ready');
+      }
+
+      if (dragState.moved && dragState.ghost) {
+        dragState.ghost.style.left = `${e.clientX}px`;
+        dragState.ghost.style.top = `${e.clientY}px`;
+      }
+    });
+
+    document.addEventListener('pointerup', (e) => {
+      if (!dragState) return;
+      const state = dragState;
+      dragState = null;
+
+      if (state.ghost) state.ghost.remove();
+      if (state.sourceEl) state.sourceEl.style.opacity = '';
+      pitchEl.classList.remove('drop-ready');
+
+      if (!state.moved) {
+        // Simple tap on bench token selects/deselects it for tap-to-place
+        if (state.source === 'bench') {
+          selectedBenchId = selectedBenchId === state.id ? null : state.id;
+          renderTactics();
+        }
+        return;
+      }
+
+      const rect = pitchEl.getBoundingClientRect();
+      const insidePitch =
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom;
+
+      if (insidePitch) {
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        placePlayer(state.id, x, y, state.side);
+      } else if (state.source === 'pitch') {
+        // Dragged off the pitch -> return to sideline
+        removePlayerFromPitch(state.id);
+      }
+    });
+
+    function setLiveState(online, label) {
+      liveDot.classList.toggle('offline', !online);
+      liveText.textContent = label;
+    }
+
+    function connectLive() {
+      const source = new EventSource('/events');
+
+      source.onopen = () => {
+        setLiveState(true, 'Live sync');
+      };
+
+      source.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          applyState(data);
+          setLiveState(true, 'Live sync');
+        } catch (err) {
+          console.error('Bad SSE payload:', err);
+        }
+      };
+
+      source.onerror = () => {
+        setLiveState(false, 'Reconnecting...');
+      };
+    }
+
+    fetch('/api/players')
+      .then((r) => r.json())
+      .then(applyState)
+      .catch(() => {})
+      .finally(connectLive);
+  </script>
+</body>
+</html>
