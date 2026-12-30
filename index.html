@@ -751,22 +751,93 @@
       margin-top: 2px;
     }
 
+    .tactics-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .reset-btn {
       background: rgba(255, 255, 255, 0.05);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 7px 11px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .reset-btn:hover {
       background: rgba(255, 255, 255, 0.1);
       border-color: #364b63;
+    }
+
+    .reset-btn.arrow-active {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: rgba(250, 204, 21, 0.75);
+      color: #fde047;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.22);
+    }
+
+    .reset-btn.hidden {
+      display: none;
+    }
+
+    .arrows-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .pitch.arrow-mode {
+      cursor: crosshair;
+    }
+
+    .pitch.arrow-mode .pitch-player {
+      cursor: crosshair;
+    }
+
+    .pitch.arrow-mode .arrow-hit {
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .pitch-player.arrow-origin .token-circle {
+      box-shadow: 0 0 0 3px #fff, 0 0 0 6px #facc15;
+      transform: scale(1.08);
+    }
+
+    .arrow-path {
+      fill: none;
+      stroke: #fde047;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+      transition: stroke 0.15s ease;
+    }
+
+    .arrow-path.preview {
+      stroke: rgba(253, 224, 71, 0.75);
+      stroke-dasharray: 5 5;
+    }
+
+    .arrow-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 16;
+      pointer-events: none;
     }
 
     .tactics-layout {
@@ -1157,9 +1228,13 @@
       <div class="tactics-header">
         <div class="tactics-title">
           <h2>📋 Match Tactics</h2>
-          <p class="tactics-hint">Drag (or tap) players from Left/Right onto the pitch</p>
+          <p id="tactics-hint" class="tactics-hint">Drag (or tap) players from Blue/Yellow onto the pitch</p>
         </div>
-        <button id="reset-tactics" class="reset-btn" type="button">Reset Pitch</button>
+        <div class="tactics-actions">
+          <button id="arrow-mode-btn" class="reset-btn" type="button">↗ Arrow</button>
+          <button id="clear-arrows-btn" class="reset-btn hidden" type="button">Clear Arrows</button>
+          <button id="reset-tactics" class="reset-btn" type="button">Reset Pitch</button>
+        </div>
       </div>
 
       <div class="tactics-layout">
@@ -1180,6 +1255,18 @@
             <!-- Bottom penalty arc & goal -->
             <path d="M 85 400 A 65 55 0 0 1 215 400" fill="none" stroke="#fff" stroke-width="2" />
             <rect x="115" y="386" width="70" height="14" fill="none" stroke="#fff" stroke-width="2" />
+          </svg>
+          <svg id="arrows-svg" class="arrows-svg" viewBox="0 0 300 400" preserveAspectRatio="none">
+            <defs>
+              <marker id="arrowhead" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+                <polygon points="0 0.5, 6.5 3.5, 0 6.5" fill="#fde047" />
+              </marker>
+              <marker id="arrowhead-preview" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+                <polygon points="0 0.5, 6.5 3.5, 0 6.5" fill="rgba(253, 224, 71, 0.8)" />
+              </marker>
+            </defs>
+            <g id="arrows-layer"></g>
+            <g id="arrow-preview-layer"></g>
           </svg>
           <div id="pitch-players"></div>
         </div>
@@ -1277,6 +1364,11 @@
     const rightLabelEl = document.getElementById('right-label');
     const pitchEl = document.getElementById('pitch');
     const pitchPlayersEl = document.getElementById('pitch-players');
+    const arrowsLayerEl = document.getElementById('arrows-layer');
+    const arrowPreviewLayerEl = document.getElementById('arrow-preview-layer');
+    const arrowModeBtn = document.getElementById('arrow-mode-btn');
+    const clearArrowsBtn = document.getElementById('clear-arrows-btn');
+    const tacticsHintEl = document.getElementById('tactics-hint');
     const resetBtn = document.getElementById('reset-tactics');
     const addForm = document.getElementById('add-player-form');
     const newNameInput = document.getElementById('new-player-name');
@@ -1294,10 +1386,14 @@
     let matchInfo = { ...INITIAL_STATE.match };
     let players = [...INITIAL_STATE.players];
     let tactics = {};
+    let arrows = [];
     let selectedBenchId = null;
     let editingPlayerId = null;
     let activeTab = 'squad';
     let scorePosFilter = 'All';
+    let arrowMode = false;
+    let arrowOriginId = null;
+    let arrowDrag = null;
 
     function getInitials(name) {
       return (name || '?')
@@ -1349,6 +1445,7 @@
           match: matchInfo,
           players,
           tactics,
+          arrows,
           updatedAt: Date.now()
         });
         setLiveState(true, 'Live sync');
@@ -1493,7 +1590,7 @@
         : '<div class="sideline-empty">All on pitch</div>';
 
       pitchPlayersEl.innerHTML = onPitch.map(({ player, x, y, side }) => `
-        <div class="pitch-player"
+        <div class="pitch-player ${arrowMode && arrowOriginId === player.id ? 'arrow-origin' : ''}"
              data-pitch-id="${escapeHtml(player.id)}"
              data-side="${side}"
              style="left: ${x}%; top: ${y}%;">
@@ -1505,6 +1602,101 @@
           <span class="pitch-pos">${escapeHtml(player.position)}</span>
         </div>
       `).join('');
+
+      renderArrows();
+    }
+
+    function buildSmoothArrowPath(x1Pct, y1Pct, x2Pct, y2Pct, curveOffset = 0, trimStart = 20, trimEnd = 22) {
+      const x1 = (x1Pct / 100) * 300;
+      const y1 = (y1Pct / 100) * 400;
+      const x2 = (x2Pct / 100) * 300;
+      const y2 = (y2Pct / 100) * 400;
+
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 18) return '';
+
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const nx = -uy;
+      const ny = ux;
+
+      const sx = x1 + ux * Math.min(trimStart, dist * 0.3);
+      const sy = y1 + uy * Math.min(trimStart, dist * 0.3);
+      const ex = x2 - ux * Math.min(trimEnd, dist * 0.35);
+      const ey = y2 - uy * Math.min(trimEnd, dist * 0.35);
+
+      const mx = (sx + ex) / 2 + nx * curveOffset;
+      const my = (sy + ey) / 2 + ny * curveOffset;
+
+      return `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    }
+
+    function renderArrows(overridePos = null) {
+      const validArrows = arrows.filter((a) => {
+        if (!tactics[a.from]) return false;
+        if (a.to && !tactics[a.to]) return false;
+        return true;
+      });
+
+      clearArrowsBtn.classList.toggle('hidden', validArrows.length === 0);
+
+      const getPos = (id) => {
+        if (overridePos && overridePos.id === id) return { x: overridePos.x, y: overridePos.y };
+        return tactics[id];
+      };
+
+      arrowsLayerEl.innerHTML = validArrows.map((a) => {
+        const fromPos = getPos(a.from);
+        const toPos = a.to ? getPos(a.to) : { x: a.toX, y: a.toY };
+        if (!fromPos || !toPos) return '';
+
+        // If a reverse arrow exists (goes & receives between same two players), curve them apart smoothly!
+        const hasReverse = a.to && validArrows.some((other) => other.from === a.to && other.to === a.from);
+        const curve = hasReverse ? 22 : 10;
+        const d = buildSmoothArrowPath(fromPos.x, fromPos.y, toPos.x, toPos.y, curve, 20, a.to ? 24 : 6);
+        if (!d) return '';
+
+        return `
+          <g data-arrow-id="${escapeHtml(a.id)}">
+            <path class="arrow-path" d="${d}" marker-end="url(#arrowhead)" />
+            <path class="arrow-hit" d="${d}" data-delete-arrow="${escapeHtml(a.id)}"><title>Tap to delete arrow</title></path>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function setArrowMode(enabled) {
+      arrowMode = enabled;
+      arrowOriginId = null;
+      arrowPreviewLayerEl.innerHTML = '';
+      arrowModeBtn.classList.toggle('arrow-active', enabled);
+      arrowModeBtn.textContent = enabled ? '✓ Arrow ON' : '↗ Arrow';
+      pitchEl.classList.toggle('arrow-mode', enabled);
+      tacticsHintEl.textContent = enabled
+        ? 'Drag or tap from one player to another (or open space) · Tap an arrow to remove it'
+        : 'Drag (or tap) players from Blue/Yellow onto the pitch';
+      renderTactics();
+    }
+
+    function addArrow(fromId, target) {
+      if (!tactics[fromId]) return;
+      if (target.to) {
+        if (target.to === fromId) return;
+        // Avoid duplicate identical arrow
+        if (arrows.some((a) => a.from === fromId && a.to === target.to)) return;
+        arrows.push({ id: `arr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, from: fromId, to: target.to });
+      } else {
+        arrows.push({
+          id: `arr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          from: fromId,
+          toX: clampPercent(target.toX),
+          toY: clampPercent(target.toY)
+        });
+      }
+      renderTactics();
+      saveToFirebase();
     }
 
     function renderScoreboard() {
@@ -1577,6 +1769,8 @@
 
     function removePlayerFromPitch(id) {
       delete tactics[id];
+      arrows = arrows.filter((a) => a.from !== id && a.to !== id);
+      if (arrowOriginId === id) arrowOriginId = null;
       renderTactics();
       saveToFirebase();
     }
@@ -1707,21 +1901,53 @@
       saveToFirebase();
     });
 
-    // Reset pitch button
-    resetBtn.addEventListener('click', () => {
-      tactics = {};
-      selectedBenchId = null;
+    // Arrow mode & Clear arrows buttons
+    arrowModeBtn.addEventListener('click', () => setArrowMode(!arrowMode));
+
+    clearArrowsBtn.addEventListener('click', () => {
+      arrows = [];
+      arrowOriginId = null;
       renderTactics();
       saveToFirebase();
     });
 
-    // Tap pitch to place a selected sideline player
+    // Click an arrow in Arrow Mode to delete that individual arrow
+    arrowsLayerEl.addEventListener('click', (e) => {
+      if (!arrowMode) return;
+      const hit = e.target.closest('[data-delete-arrow]');
+      if (!hit) return;
+      e.stopPropagation();
+      const id = hit.getAttribute('data-delete-arrow');
+      arrows = arrows.filter((a) => a.id !== id);
+      renderTactics();
+      saveToFirebase();
+    });
+
+    // Reset pitch button
+    resetBtn.addEventListener('click', () => {
+      tactics = {};
+      arrows = [];
+      selectedBenchId = null;
+      arrowOriginId = null;
+      renderTactics();
+      saveToFirebase();
+    });
+
+    // Tap pitch to place a selected sideline player OR complete a tap-to-open-space arrow
     pitchEl.addEventListener('click', (e) => {
-      if (!selectedBenchId) return;
-      if (e.target.closest('.pitch-player')) return;
+      if (e.target.closest('.pitch-player') || e.target.closest('[data-delete-arrow]')) return;
       const rect = pitchEl.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 100;
       const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+      if (arrowMode && arrowOriginId) {
+        addArrow(arrowOriginId, { toX: x, toY: y });
+        arrowOriginId = null;
+        renderTactics();
+        return;
+      }
+
+      if (!selectedBenchId) return;
       const sideMap = getComingSideMap();
       if (!sideMap.has(selectedBenchId)) return;
       placePlayer(selectedBenchId, x, y, sideMap.get(selectedBenchId));
@@ -1791,17 +2017,34 @@
       if (data.match) matchInfo = data.match;
       if (Array.isArray(data.players)) players = data.players;
       if (data.tactics && typeof data.tactics === 'object') tactics = data.tactics;
+      if (Array.isArray(data.arrows)) arrows = data.arrows;
       render();
       setLiveState(true, 'Live sync');
     }
 
     document.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (e.target.closest('[data-remove-id]')) return;
+      if (e.target.closest('[data-remove-id]') || e.target.closest('[data-delete-arrow]')) return;
 
       const benchEl = e.target.closest('[data-bench-id]');
       const pitchedEl = e.target.closest('[data-pitch-id]');
       if (!benchEl && !pitchedEl) return;
+
+      // In Arrow Mode, dragging or tapping a pitched player draws a tactical arrow!
+      if (arrowMode && pitchedEl) {
+        const id = pitchedEl.getAttribute('data-pitch-id');
+        e.preventDefault();
+        try { pitchedEl.setPointerCapture(e.pointerId); } catch (_) {}
+        arrowDrag = {
+          pointerId: e.pointerId,
+          fromId: id,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+          sourceEl: pitchedEl
+        };
+        return;
+      }
 
       const targetEl = benchEl || pitchedEl;
       const id = targetEl.getAttribute(benchEl ? 'data-bench-id' : 'data-pitch-id');
@@ -1829,6 +2072,29 @@
     });
 
     document.addEventListener('pointermove', (e) => {
+      // Live smooth preview while drawing an arrow
+      if (arrowDrag && e.pointerId === arrowDrag.pointerId) {
+        e.preventDefault();
+        const dx = e.clientX - arrowDrag.startX;
+        const dy = e.clientY - arrowDrag.startY;
+        if (!arrowDrag.moved && Math.hypot(dx, dy) > 8) {
+          arrowDrag.moved = true;
+        }
+        if (arrowDrag.moved) {
+          const fromPos = tactics[arrowDrag.fromId];
+          const rect = pitchEl.getBoundingClientRect();
+          if (fromPos) {
+            const toX = clampPercent(((e.clientX - rect.left) / rect.width) * 100);
+            const toY = clampPercent(((e.clientY - rect.top) / rect.height) * 100);
+            const d = buildSmoothArrowPath(fromPos.x, fromPos.y, toX, toY, 10, 20, 4);
+            arrowPreviewLayerEl.innerHTML = d
+              ? `<path class="arrow-path preview" d="${d}" marker-end="url(#arrowhead-preview)" />`
+              : '';
+          }
+        }
+        return;
+      }
+
       if (!dragState || e.pointerId !== dragState.pointerId) return;
       e.preventDefault();
 
@@ -1862,7 +2128,6 @@
         if (dragState.ghost) {
           dragState.ghost.style.left = `${e.clientX}px`;
           dragState.ghost.style.top = `${e.clientY}px`;
-          // Preview team color live when hovering over the other sideline!
           const previewSide = overLeft ? 'left' : overRight ? 'right' : dragState.side;
           const circle = dragState.ghost.querySelector('.token-circle');
           if (circle) {
@@ -1872,20 +2137,64 @@
         }
         pitchEl.classList.toggle('drop-ready', insidePitch);
       } else {
-        // Move the actual player smoothly right on the pitch!
+        // Move the actual player smoothly right on the pitch + update attached arrows live!
         const rawX = ((e.clientX - rect.left) / rect.width) * 100;
         const rawY = ((e.clientY - rect.top) / rect.height) * 100;
         dragState.lastX = clampPercent(rawX);
         dragState.lastY = clampPercent(rawY);
         dragState.sourceEl.style.left = `${dragState.lastX}%`;
         dragState.sourceEl.style.top = `${dragState.lastY}%`;
+        renderArrows({ id: dragState.id, x: dragState.lastX, y: dragState.lastY });
 
-        // If dragged outside pitch boundaries, show return-to-sideline cue
         dragState.sourceEl.classList.toggle('dragging-out', !insidePitch);
       }
     });
 
     function finishDrag(e, cancelled = false) {
+      if (arrowDrag && e.pointerId === arrowDrag.pointerId) {
+        const aState = arrowDrag;
+        arrowDrag = null;
+        arrowPreviewLayerEl.innerHTML = '';
+        try { aState.sourceEl.releasePointerCapture(aState.pointerId); } catch (_) {}
+
+        if (cancelled) return;
+
+        if (!aState.moved) {
+          // Tap-to-tap arrow creation
+          if (!arrowOriginId) {
+            arrowOriginId = aState.fromId;
+            renderTactics();
+          } else if (arrowOriginId === aState.fromId) {
+            arrowOriginId = null;
+            renderTactics();
+          } else {
+            addArrow(arrowOriginId, { to: aState.fromId });
+            arrowOriginId = null;
+            renderTactics();
+          }
+          return;
+        }
+
+        // Drag-to-draw arrow completion
+        const elUnder = document.elementFromPoint(e.clientX, e.clientY);
+        const targetPlayerEl = elUnder && elUnder.closest('[data-pitch-id]');
+        if (targetPlayerEl) {
+          const toId = targetPlayerEl.getAttribute('data-pitch-id');
+          if (toId && toId !== aState.fromId) {
+            addArrow(aState.fromId, { to: toId });
+            return;
+          }
+        }
+
+        const rect = pitchEl.getBoundingClientRect();
+        if (isInsideRect(e.clientX, e.clientY, rect, 0)) {
+          const toX = ((e.clientX - rect.left) / rect.width) * 100;
+          const toY = ((e.clientY - rect.top) / rect.height) * 100;
+          addArrow(aState.fromId, { toX, toY });
+        }
+        return;
+      }
+
       if (!dragState || e.pointerId !== dragState.pointerId) return;
       const state = dragState;
       dragState = null;
