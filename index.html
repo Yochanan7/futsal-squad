@@ -97,6 +97,223 @@
       box-shadow: none;
     }
 
+    /* Top Nav Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.16));
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.35);
+    }
+
+    .tab-view.hidden {
+      display: none;
+    }
+
+    /* Scoreboard */
+    .score-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.1));
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .score-banner h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-banner p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .total-goals-pill {
+      background: rgba(11, 17, 23, 0.55);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pos-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pos-filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pos-filter-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 18px;
+      border-bottom: 1px solid rgba(34, 48, 64, 0.65);
+      transition: background 0.15s ease;
+    }
+
+    .score-row:last-child {
+      border-bottom: none;
+    }
+
+    .score-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .rank-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .rank-badge.rank-1 {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+      font-size: 1.05rem;
+    }
+
+    .rank-badge.rank-2 {
+      background: rgba(148, 163, 184, 0.2);
+      border-color: rgba(203, 213, 225, 0.45);
+      color: #e2e8f0;
+      font-size: 1.05rem;
+    }
+
+    .rank-badge.rank-3 {
+      background: rgba(180, 83, 9, 0.22);
+      border-color: rgba(217, 119, 6, 0.45);
+      color: #fdba74;
+      font-size: 1.05rem;
+    }
+
+    .goal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .goal-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.14s ease, transform 0.1s ease, border-color 0.14s ease;
+      user-select: none;
+    }
+
+    .goal-btn.plus {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+
+    .goal-btn:hover {
+      filter: brightness(1.15);
+    }
+
+    .goal-btn:active {
+      transform: scale(0.92);
+    }
+
+    .goal-count {
+      min-width: 44px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .goal-unit {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
       70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
@@ -863,13 +1080,20 @@
     <header>
       <div class="title-group">
         <h1>⚽ Futsal Squad</h1>
-        <p class="subtitle">Tap to toggle who's playing</p>
+        <p class="subtitle">Pathivara Futsal · 2026–2028</p>
       </div>
       <span class="live-badge">
         <span id="live-dot" class="live-dot"></span>
         <span id="live-text">Connecting...</span>
       </span>
     </header>
+
+    <nav class="nav-tabs" aria-label="Main navigation">
+      <button id="tab-squad" class="nav-tab active" type="button" data-tab="squad">⚽ Squad & Tactics</button>
+      <button id="tab-scoreboard" class="nav-tab" type="button" data-tab="scoreboard">🏆 Scoreboard</button>
+    </nav>
+
+    <div id="view-squad" class="tab-view">
 
     <section class="info-panel" aria-label="Match details and team count">
       <div class="match-meta">
@@ -966,6 +1190,27 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <div id="view-scoreboard" class="tab-view hidden">
+      <section class="score-banner" aria-label="Scoreboard summary">
+        <div>
+          <h2>🏆 Squad Scoreboard</h2>
+          <p>All-time goals tracker · Together till 2028</p>
+        </div>
+        <span id="total-goals-pill" class="total-goals-pill">⚽ 0 Total Goals</span>
+      </section>
+
+      <div id="pos-filters" class="pos-filters" aria-label="Filter by position"></div>
+
+      <section class="card" aria-label="Goals leaderboard">
+        <div class="col-header">
+          <span>Rank & Player</span>
+          <span>Goals</span>
+        </div>
+        <ul id="scoreboard-list" class="player-list"></ul>
+      </section>
+    </div>
   </main>
 
   <script type="module">
@@ -1036,6 +1281,13 @@
     const addForm = document.getElementById('add-player-form');
     const newNameInput = document.getElementById('new-player-name');
     const newPosSelect = document.getElementById('new-player-pos');
+    const tabSquadBtn = document.getElementById('tab-squad');
+    const tabScoreBtn = document.getElementById('tab-scoreboard');
+    const viewSquadEl = document.getElementById('view-squad');
+    const viewScoreEl = document.getElementById('view-scoreboard');
+    const scoreboardListEl = document.getElementById('scoreboard-list');
+    const totalGoalsPillEl = document.getElementById('total-goals-pill');
+    const posFiltersEl = document.getElementById('pos-filters');
 
     const POSITIONS = ['Striker', 'LW', 'RW', 'MF', 'CB', 'GK', 'All-Rounder'];
 
@@ -1044,6 +1296,8 @@
     let tactics = {};
     let selectedBenchId = null;
     let editingPlayerId = null;
+    let activeTab = 'squad';
+    let scorePosFilter = 'All';
 
     function getInitials(name) {
       return (name || '?')
@@ -1253,9 +1507,64 @@
       `).join('');
     }
 
+    function renderScoreboard() {
+      const totalGoals = players.reduce((sum, p) => sum + (Number(p.goals) || 0), 0);
+      totalGoalsPillEl.textContent = `⚽ ${totalGoals} Total Goal${totalGoals === 1 ? '' : 's'}`;
+
+      const uniquePos = ['All', ...POSITIONS.filter((pos) => players.some((p) => p.position === pos))];
+      if (!uniquePos.includes(scorePosFilter)) scorePosFilter = 'All';
+
+      posFiltersEl.innerHTML = uniquePos.map((pos) => `
+        <button class="pos-filter-btn ${scorePosFilter === pos ? 'active' : ''}" type="button" data-pos-filter="${escapeHtml(pos)}">
+          ${escapeHtml(pos)}
+        </button>
+      `).join('');
+
+      const filtered = scorePosFilter === 'All'
+        ? [...players]
+        : players.filter((p) => p.position === scorePosFilter);
+
+      filtered.sort((a, b) => {
+        const diff = (Number(b.goals) || 0) - (Number(a.goals) || 0);
+        if (diff !== 0) return diff;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+
+      scoreboardListEl.innerHTML = filtered.map((p, rankIdx) => {
+        const origIdx = players.findIndex((x) => x.id === p.id);
+        const bg = AVATAR_COLORS[(origIdx >= 0 ? origIdx : rankIdx) % AVATAR_COLORS.length];
+        const goals = Number(p.goals) || 0;
+        const rankNum = rankIdx + 1;
+        const rankClass = rankNum <= 3 ? `rank-${rankNum}` : '';
+        const rankDisplay = rankNum === 1 ? '🥇' : rankNum === 2 ? '🥈' : rankNum === 3 ? '🥉' : `#${rankNum}`;
+
+        return `
+          <li class="score-row" data-score-id="${escapeHtml(p.id)}">
+            <div class="rank-badge ${rankClass}">${rankDisplay}</div>
+            <div class="player-info">
+              <div class="avatar" style="background: ${bg}">${escapeHtml(getInitials(p.name))}</div>
+              <div class="player-text">
+                <div class="player-name">${escapeHtml(p.name)}</div>
+                <div class="player-pos">${escapeHtml(p.position)}</div>
+              </div>
+            </div>
+            <div class="goal-controls">
+              <button class="goal-btn" type="button" data-goal-delta="-1" data-goal-id="${escapeHtml(p.id)}" aria-label="Remove goal for ${escapeHtml(p.name)}">−</button>
+              <div class="goal-count">
+                ${goals}
+                <span class="goal-unit">goal${goals === 1 ? '' : 's'}</span>
+              </div>
+              <button class="goal-btn plus" type="button" data-goal-delta="1" data-goal-id="${escapeHtml(p.id)}" aria-label="Add goal for ${escapeHtml(p.name)}">+</button>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
     function render() {
       renderAttendance();
       renderTactics();
+      renderScoreboard();
     }
 
     function placePlayer(id, x, y, side) {
@@ -1362,6 +1671,39 @@
       }
       editingPlayerId = null;
       render();
+      saveToFirebase();
+    });
+
+    // Nav tab switching
+    function setTab(tab) {
+      activeTab = tab;
+      tabSquadBtn.classList.toggle('active', tab === 'squad');
+      tabScoreBtn.classList.toggle('active', tab === 'scoreboard');
+      viewSquadEl.classList.toggle('hidden', tab !== 'squad');
+      viewScoreEl.classList.toggle('hidden', tab !== 'scoreboard');
+    }
+
+    tabSquadBtn.addEventListener('click', () => setTab('squad'));
+    tabScoreBtn.addEventListener('click', () => setTab('scoreboard'));
+
+    // Scoreboard position filter & +/- goal buttons
+    posFiltersEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pos-filter]');
+      if (!btn) return;
+      scorePosFilter = btn.getAttribute('data-pos-filter');
+      renderScoreboard();
+    });
+
+    scoreboardListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-goal-id]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-goal-id');
+      const delta = Number(btn.getAttribute('data-goal-delta')) || 0;
+      const target = players.find((p) => p.id === id);
+      if (!target) return;
+
+      target.goals = Math.max(0, (Number(target.goals) || 0) + delta);
+      renderScoreboard();
       saveToFirebase();
     });
 
