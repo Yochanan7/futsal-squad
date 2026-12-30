@@ -179,6 +179,125 @@
       white-space: nowrap;
     }
 
+    /* Top 3 Scorers Podium */
+    .podium-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+    }
+
+    .podium-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fcd34d;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-items: end;
+    }
+
+    .podium-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 8px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      position: relative;
+    }
+
+    .podium-slot.first {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0.05));
+      border-color: rgba(245, 158, 11, 0.45);
+      padding-top: 16px;
+      padding-bottom: 14px;
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.12);
+    }
+
+    .podium-slot.second {
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.14), rgba(148, 163, 184, 0.03));
+      border-color: rgba(203, 213, 225, 0.28);
+    }
+
+    .podium-slot.third {
+      background: linear-gradient(180deg, rgba(180, 83, 9, 0.16), rgba(180, 83, 9, 0.03));
+      border-color: rgba(217, 119, 6, 0.3);
+    }
+
+    .podium-medal {
+      font-size: 1.2rem;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .podium-slot.first .podium-medal {
+      font-size: 1.4rem;
+    }
+
+    .podium-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      margin-bottom: 6px;
+    }
+
+    .podium-slot.first .podium-avatar {
+      width: 52px;
+      height: 52px;
+      font-size: 1.05rem;
+      border-color: #fcd34d;
+    }
+
+    .podium-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .podium-pos {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .podium-goals {
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(11, 17, 23, 0.55);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .podium-slot.first .podium-goals {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
     .pos-filters {
       display: flex;
       flex-wrap: wrap;
@@ -1288,6 +1407,11 @@
         <span id="total-goals-pill" class="total-goals-pill">⚽ 0 Total Goals</span>
       </section>
 
+      <section class="podium-card" aria-label="Top 3 scorers">
+        <div class="podium-title">👑 Top 3 Scorers</div>
+        <div id="top-scorers-podium" class="podium-grid"></div>
+      </section>
+
       <div id="pos-filters" class="pos-filters" aria-label="Filter by position"></div>
 
       <section class="card" aria-label="Goals leaderboard">
@@ -1379,6 +1503,7 @@
     const viewScoreEl = document.getElementById('view-scoreboard');
     const scoreboardListEl = document.getElementById('scoreboard-list');
     const totalGoalsPillEl = document.getElementById('total-goals-pill');
+    const topPodiumEl = document.getElementById('top-scorers-podium');
     const posFiltersEl = document.getElementById('pos-filters');
 
     const POSITIONS = ['Striker', 'LW', 'RW', 'MF', 'CB', 'GK', 'All-Rounder'];
@@ -1702,6 +1827,35 @@
     function renderScoreboard() {
       const totalGoals = players.reduce((sum, p) => sum + (Number(p.goals) || 0), 0);
       totalGoalsPillEl.textContent = `⚽ ${totalGoals} Total Goal${totalGoals === 1 ? '' : 's'}`;
+
+      // Always compute overall Top 3 Scorers podium (2nd | 1st | 3rd)
+      const rankedAll = [...players].sort((a, b) => {
+        const diff = (Number(b.goals) || 0) - (Number(a.goals) || 0);
+        if (diff !== 0) return diff;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+      const podiumOrder = [
+        { player: rankedAll[1], cls: 'second', medal: '🥈' },
+        { player: rankedAll[0], cls: 'first', medal: '🥇' },
+        { player: rankedAll[2], cls: 'third', medal: '🥉' }
+      ];
+      topPodiumEl.innerHTML = podiumOrder.map(({ player, cls, medal }) => {
+        if (!player) {
+          return `<div class="podium-slot ${cls}"><div class="podium-medal">${medal}</div><div class="podium-pos">—</div></div>`;
+        }
+        const origIdx = players.findIndex((x) => x.id === player.id);
+        const bg = AVATAR_COLORS[(origIdx >= 0 ? origIdx : 0) % AVATAR_COLORS.length];
+        const g = Number(player.goals) || 0;
+        return `
+          <div class="podium-slot ${cls}">
+            <div class="podium-medal">${medal}</div>
+            <div class="podium-avatar" style="background: ${bg}">${escapeHtml(getInitials(player.name))}</div>
+            <div class="podium-name">${escapeHtml(player.name)}</div>
+            <div class="podium-pos">${escapeHtml(player.position)}</div>
+            <div class="podium-goals">⚽ ${g}</div>
+          </div>
+        `;
+      }).join('');
 
       const uniquePos = ['All', ...POSITIONS.filter((pos) => players.some((p) => p.position === pos))];
       if (!uniquePos.includes(scorePosFilter)) scorePosFilter = 'All';
