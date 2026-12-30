@@ -40,7 +40,7 @@
       "id": "john",
       "name": "John",
       "position": "LW",
-      "coming": false,
+      "coming": true,
       "side": "left",
       "avatar": ""
     },
@@ -48,7 +48,7 @@
       "id": "anup",
       "name": "Anup",
       "position": "GK",
-      "coming": true,
+      "coming": false,
       "side": "right",
       "avatar": ""
     },
@@ -86,9 +86,14 @@
     }
   ],
   "tactics": {
+    "rushan": {
+      "x": 50.4,
+      "y": 28.8,
+      "side": "right"
+    },
     "alson": {
-      "x": 51.1,
-      "y": 6,
+      "x": 39.5,
+      "y": 6.6,
       "side": "right"
     }
   }

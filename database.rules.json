@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "futsal": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

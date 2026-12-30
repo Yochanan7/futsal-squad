@@ -1,0 +1,19 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "database.rules.json",
+      "server.js",
+      "package.json",
+      "players.json",
+      "render.yaml",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

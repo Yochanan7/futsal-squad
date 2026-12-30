@@ -935,7 +935,43 @@
     </section>
   </main>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import { getFirestore, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyAcvdflgpY3E9gju0VNkXBgMs5BITVIsnQ',
+      authDomain: 'pathivara-futsal.firebaseapp.com',
+      projectId: 'pathivara-futsal',
+      storageBucket: 'pathivara-futsal.firebasestorage.app',
+      messagingSenderId: '296940808131',
+      appId: '1:296940808131:web:bbd7ddc60c81d2cc0abf76'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const rosterRef = doc(db, 'futsal', 'roster');
+
+    const INITIAL_STATE = {
+      match: {
+        venue: 'Pathivara Futsal',
+        time: '1:00 PM – 2:00 PM'
+      },
+      players: [
+        { id: 'rijan', name: 'Rijan', position: 'CB', coming: true, avatar: '' },
+        { id: 'alson', name: 'Alson', position: 'Striker', coming: true, avatar: '' },
+        { id: 'aditya', name: 'Aditya', position: 'CB', coming: false, avatar: '' },
+        { id: 'sudip', name: 'Sudip', position: 'LW', coming: true, avatar: '' },
+        { id: 'john', name: 'John', position: 'LW', coming: false, avatar: '' },
+        { id: 'anup', name: 'Anup', position: 'GK', coming: true, avatar: '' },
+        { id: 'yugal', name: 'Yugal', position: 'RW', coming: false, avatar: '' },
+        { id: 'aryan', name: 'Aryan', position: 'CB', coming: true, avatar: '' },
+        { id: 'kiran', name: 'Kiran', position: 'MF', coming: false, avatar: '' },
+        { id: 'rushan', name: 'Rushan', position: 'CB', coming: true, avatar: '' }
+      ],
+      tactics: {}
+    };
+
     const AVATAR_COLORS = [
       'linear-gradient(135deg, #0ea5e9, #2563eb)',
       'linear-gradient(135deg, #10b981, #059669)',
@@ -970,8 +1006,8 @@
 
     const POSITIONS = ['Striker', 'LW', 'RW', 'MF', 'CB', 'GK', 'All-Rounder'];
 
-    let matchInfo = { venue: 'Pathivara Futsal', time: '1:00 PM – 2:00 PM' };
-    let players = [];
+    let matchInfo = { ...INITIAL_STATE.match };
+    let players = [...INITIAL_STATE.players];
     let tactics = {};
     let selectedBenchId = null;
     let editingPlayerId = null;
@@ -1002,6 +1038,26 @@
         sideMap.set(p.id, idx % 2 === 0 ? 'left' : 'right');
       });
       return sideMap;
+    }
+
+    function setLiveState(online, label) {
+      liveDot.classList.toggle('offline', !online);
+      liveText.textContent = label;
+    }
+
+    async function saveToFirebase() {
+      try {
+        await setDoc(rosterRef, {
+          match: matchInfo,
+          players,
+          tactics,
+          updatedAt: Date.now()
+        });
+        setLiveState(true, 'Live sync');
+      } catch (err) {
+        console.error('Firebase save failed:', err);
+        setLiveState(false, 'Sync error');
+      }
     }
 
     function renderAttendance() {
@@ -1130,45 +1186,22 @@
       renderTactics();
     }
 
-    function applyState(data) {
-      if (data.match) matchInfo = data.match;
-      if (Array.isArray(data.players)) players = data.players;
-      if (data.tactics && typeof data.tactics === 'object') tactics = data.tactics;
-      render();
-    }
-
-    async function sendTactics(payload) {
-      try {
-        const res = await fetch('/api/tactics', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error('Tactics sync failed');
-      } catch (err) {
-        console.error(err);
-        setLiveState(false, 'Reconnecting...');
-      }
-    }
-
     function placePlayer(id, x, y, side) {
       const clamp = (v) => Math.max(6, Math.min(94, Math.round(v * 10) / 10));
-      const cx = clamp(x);
-      const cy = clamp(y);
-      tactics[id] = { x: cx, y: cy, side };
+      tactics[id] = { x: clamp(x), y: clamp(y), side };
       selectedBenchId = null;
       renderTactics();
-      sendTactics({ action: 'place', id, x: cx, y: cy, side });
+      saveToFirebase();
     }
 
     function removePlayerFromPitch(id) {
       delete tactics[id];
       renderTactics();
-      sendTactics({ action: 'remove', id });
+      saveToFirebase();
     }
 
     // Attendance toggle handler
-    listEl.addEventListener('change', async (e) => {
+    listEl.addEventListener('change', (e) => {
       const input = e.target;
       if (!input.matches('input[data-toggle-id]')) return;
 
@@ -1180,44 +1213,32 @@
         target.coming = coming;
         if (!coming) delete tactics[id];
         render();
-      }
-
-      try {
-        const res = await fetch('/api/toggle', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, coming })
-        });
-        if (!res.ok) throw new Error('Sync failed');
-      } catch (err) {
-        console.error(err);
-        setLiveState(false, 'Reconnecting...');
+        saveToFirebase();
       }
     });
 
     // Add new player form
-    addForm.addEventListener('submit', async (e) => {
+    addForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = newNameInput.value.trim();
-      const position = newPosSelect.value;
+      const name = newNameInput.value.trim().slice(0, 40);
+      const position = newPosSelect.value || 'MF';
       if (!name) return;
 
-      newNameInput.value = '';
-      try {
-        const res = await fetch('/api/players/add', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, position })
-        });
-        if (!res.ok) throw new Error('Add failed');
-      } catch (err) {
-        console.error(err);
-        setLiveState(false, 'Reconnecting...');
+      const baseId = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'player';
+      let id = baseId;
+      let n = 2;
+      while (players.some((p) => p.id === id)) {
+        id = `${baseId}-${n++}`;
       }
+
+      players.push({ id, name, position, coming: true, avatar: '' });
+      newNameInput.value = '';
+      render();
+      saveToFirebase();
     });
 
     // Inline edit / delete player actions
-    listEl.addEventListener('click', async (e) => {
+    listEl.addEventListener('click', (e) => {
       const editBtn = e.target.closest('[data-edit-id]');
       if (editBtn) {
         editingPlayerId = editBtn.getAttribute('data-edit-id');
@@ -1237,38 +1258,31 @@
       if (deleteBtn) {
         const id = deleteBtn.getAttribute('data-delete-id');
         editingPlayerId = null;
-        try {
-          await fetch('/api/players/delete', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id })
-          });
-        } catch (err) {
-          console.error(err);
-        }
+        players = players.filter((p) => p.id !== id);
+        delete tactics[id];
+        render();
+        saveToFirebase();
       }
     });
 
-    listEl.addEventListener('submit', async (e) => {
+    listEl.addEventListener('submit', (e) => {
       const form = e.target.closest('form[data-edit-form]');
       if (!form) return;
       e.preventDefault();
 
       const id = form.getAttribute('data-edit-form');
-      const name = form.querySelector('input[name="name"]').value.trim();
+      const name = form.querySelector('input[name="name"]').value.trim().slice(0, 40);
       const position = form.querySelector('select[name="position"]').value;
       if (!name) return;
 
-      editingPlayerId = null;
-      try {
-        await fetch('/api/players/update', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, name, position })
-        });
-      } catch (err) {
-        console.error(err);
+      const target = players.find((p) => p.id === id);
+      if (target) {
+        target.name = name;
+        target.position = position;
       }
+      editingPlayerId = null;
+      render();
+      saveToFirebase();
     });
 
     // Reset pitch button
@@ -1276,10 +1290,10 @@
       tactics = {};
       selectedBenchId = null;
       renderTactics();
-      sendTactics({ action: 'reset' });
+      saveToFirebase();
     });
 
-    // Tap pitch to place a selected sideline player (great for mobile!)
+    // Tap pitch to place a selected sideline player
     pitchEl.addEventListener('click', (e) => {
       if (!selectedBenchId) return;
       if (e.target.closest('.pitch-player')) return;
@@ -1299,7 +1313,7 @@
       removePlayerFromPitch(btn.getAttribute('data-remove-id'));
     });
 
-    // Smooth Pointer Dragging (works on both desktop mouse & mobile touch!)
+    // Smooth Pointer Dragging (desktop mouse & mobile touch)
     let dragState = null;
 
     function createGhost(player, side, x, y) {
@@ -1368,7 +1382,6 @@
       pitchEl.classList.remove('drop-ready');
 
       if (!state.moved) {
-        // Simple tap on bench token selects/deselects it for tap-to-place
         if (state.source === 'bench') {
           selectedBenchId = selectedBenchId === state.id ? null : state.id;
           renderTactics();
@@ -1388,43 +1401,31 @@
         const y = ((e.clientY - rect.top) / rect.height) * 100;
         placePlayer(state.id, x, y, state.side);
       } else if (state.source === 'pitch') {
-        // Dragged off the pitch -> return to sideline
         removePlayerFromPitch(state.id);
       }
     });
 
-    function setLiveState(online, label) {
-      liveDot.classList.toggle('offline', !online);
-      liveText.textContent = label;
-    }
-
-    function connectLive() {
-      const source = new EventSource('/events');
-
-      source.onopen = () => {
-        setLiveState(true, 'Live sync');
-      };
-
-      source.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          applyState(data);
-          setLiveState(true, 'Live sync');
-        } catch (err) {
-          console.error('Bad SSE payload:', err);
+    // Live Firebase Firestore subscription
+    render();
+    onSnapshot(
+      rosterRef,
+      async (snap) => {
+        if (!snap.exists()) {
+          await setDoc(rosterRef, { ...INITIAL_STATE, updatedAt: Date.now() });
+          return;
         }
-      };
-
-      source.onerror = () => {
+        const data = snap.data();
+        if (data.match) matchInfo = data.match;
+        if (Array.isArray(data.players)) players = data.players;
+        if (data.tactics && typeof data.tactics === 'object') tactics = data.tactics;
+        render();
+        setLiveState(true, 'Live sync');
+      },
+      (err) => {
+        console.error('Firebase listener error:', err);
         setLiveState(false, 'Reconnecting...');
-      };
-    }
-
-    fetch('/api/players')
-      .then((r) => r.json())
-      .then(applyState)
-      .catch(() => {})
-      .finally(connectLive);
+      }
+    );
   </script>
 </body>
 </html>
