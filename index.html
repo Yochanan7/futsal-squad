@@ -558,9 +558,14 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .sideline.return-ready {
-      background: rgba(244, 63, 94, 0.1);
-      border-color: rgba(244, 63, 94, 0.55);
+    .sideline.drop-blue {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.7);
+    }
+
+    .sideline.drop-yellow {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.7);
     }
 
     .sideline-label {
@@ -1048,8 +1053,19 @@
     function getComingSideMap() {
       const sideMap = new Map();
       const comingPlayers = players.filter((p) => p.coming);
-      comingPlayers.forEach((p, idx) => {
-        sideMap.set(p.id, idx % 2 === 0 ? 'left' : 'right');
+      let leftCount = comingPlayers.filter((p) => p.side === 'left').length;
+      let rightCount = comingPlayers.filter((p) => p.side === 'right').length;
+
+      comingPlayers.forEach((p) => {
+        if (p.side === 'left' || p.side === 'right') {
+          sideMap.set(p.id, p.side);
+        } else if (leftCount <= rightCount) {
+          sideMap.set(p.id, 'left');
+          leftCount++;
+        } else {
+          sideMap.set(p.id, 'right');
+          rightCount++;
+        }
       });
       return sideMap;
     }
@@ -1157,8 +1173,8 @@
         selectedBenchId = null;
       }
 
-      leftLabelEl.textContent = `Left (${leftRemaining.length})`;
-      rightLabelEl.textContent = `Right (${rightRemaining.length})`;
+      leftLabelEl.textContent = `Blue (${leftRemaining.length})`;
+      rightLabelEl.textContent = `Yellow (${rightRemaining.length})`;
       pitchEl.classList.toggle('drop-ready', Boolean(selectedBenchId));
 
       const renderBenchItem = ({ player, side }) => `
@@ -1359,10 +1375,24 @@
       return ghost;
     }
 
+    function switchPlayerTeam(id, newSide, removeFromPitch = true) {
+      const target = players.find((p) => p.id === id);
+      if (!target) return;
+      target.side = newSide;
+      if (removeFromPitch) {
+        delete tactics[id];
+      } else if (tactics[id]) {
+        tactics[id].side = newSide;
+      }
+      selectedBenchId = null;
+      renderTactics();
+      saveToFirebase();
+    }
+
     function clearDragVisuals() {
       pitchEl.classList.remove('drop-ready');
-      leftSidelineEl.classList.remove('return-ready');
-      rightSidelineEl.classList.remove('return-ready');
+      leftSidelineEl.classList.remove('drop-blue');
+      rightSidelineEl.classList.remove('drop-yellow');
     }
 
     function applySnapshotData(data) {
@@ -1428,12 +1458,27 @@
       if (!dragState.moved) return;
 
       const insidePitch = isInsideRect(e.clientX, e.clientY, rect, 0);
+      const leftRect = leftSidelineEl.getBoundingClientRect();
+      const rightRect = rightSidelineEl.getBoundingClientRect();
+      const overLeft = isInsideRect(e.clientX, e.clientY, leftRect, 12);
+      const overRight = isInsideRect(e.clientX, e.clientY, rightRect, 12);
+
+      leftSidelineEl.classList.toggle('drop-blue', overLeft);
+      rightSidelineEl.classList.toggle('drop-yellow', overRight);
 
       if (dragState.source === 'bench') {
         if (dragState.ghost) {
           dragState.ghost.style.left = `${e.clientX}px`;
           dragState.ghost.style.top = `${e.clientY}px`;
+          // Preview team color live when hovering over the other sideline!
+          const previewSide = overLeft ? 'left' : overRight ? 'right' : dragState.side;
+          const circle = dragState.ghost.querySelector('.token-circle');
+          if (circle) {
+            circle.classList.toggle('side-left', previewSide === 'left');
+            circle.classList.toggle('side-right', previewSide === 'right');
+          }
         }
+        pitchEl.classList.toggle('drop-ready', insidePitch);
       } else {
         // Move the actual player smoothly right on the pitch!
         const rawX = ((e.clientX - rect.left) / rect.width) * 100;
@@ -1445,8 +1490,6 @@
 
         // If dragged outside pitch boundaries, show return-to-sideline cue
         dragState.sourceEl.classList.toggle('dragging-out', !insidePitch);
-        leftSidelineEl.classList.toggle('return-ready', !insidePitch && dragState.side === 'left');
-        rightSidelineEl.classList.toggle('return-ready', !insidePitch && dragState.side === 'right');
       }
     });
 
@@ -1472,14 +1515,24 @@
         }
       } else {
         const rect = pitchEl.getBoundingClientRect();
+        const leftRect = leftSidelineEl.getBoundingClientRect();
+        const rightRect = rightSidelineEl.getBoundingClientRect();
         const insidePitch = isInsideRect(e.clientX, e.clientY, rect, 0);
+        const overLeft = isInsideRect(e.clientX, e.clientY, leftRect, 14);
+        const overRight = isInsideRect(e.clientX, e.clientY, rightRect, 14);
 
-        if (insidePitch) {
+        if (overLeft) {
+          // Dropped on Blue (left) sideline -> switch to Blue team
+          switchPlayerTeam(state.id, 'left', true);
+        } else if (overRight) {
+          // Dropped on Yellow (right) sideline -> switch to Yellow team
+          switchPlayerTeam(state.id, 'right', true);
+        } else if (insidePitch) {
           const x = ((e.clientX - rect.left) / rect.width) * 100;
           const y = ((e.clientY - rect.top) / rect.height) * 100;
           placePlayer(state.id, x, y, state.side);
         } else if (state.source === 'pitch') {
-          // Dragged out of pitch -> return to outside sideline & auto-save
+          // Dragged out of pitch -> return to current outside sideline & auto-save
           removePlayerFromPitch(state.id);
         }
       }
