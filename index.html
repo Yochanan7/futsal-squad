@@ -102,8 +102,8 @@
     /* Top Nav Tabs */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -116,15 +116,15 @@
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 10px 8px;
+      padding: 9px 4px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       white-space: nowrap;
       transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
@@ -593,6 +593,130 @@
       font-weight: 800;
       color: #7dd3fc;
       font-variant-numeric: tabular-nums;
+    }
+
+    /* MVP / Man of the Match */
+    .mvp-banner {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(249, 115, 22, 0.12));
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mvp-banner h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mvp-banner p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mvp-date-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-input {
+      background: rgba(11, 17, 23, 0.65);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .mvp-vote-btn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mvp-vote-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    .mvp-vote-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .mvp-vote-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      background: #2b3949;
+      color: var(--muted);
+    }
+
+    .mvp-vote-btn.voted-target {
+      opacity: 1;
+      background: rgba(250, 204, 21, 0.18);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.5);
+    }
+
+    .mvp-history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(34, 48, 64, 0.65);
+    }
+
+    .mvp-history-row:last-child {
+      border-bottom: none;
+    }
+
+    .mvp-date-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .mvp-winner-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mvp-votes-chip {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #34d399;
+      background: var(--green-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     @keyframes pulse {
@@ -1670,7 +1794,8 @@
     <nav class="nav-tabs" aria-label="Main navigation">
       <button id="tab-squad" class="nav-tab active" type="button" data-tab="squad">⚽ Squad</button>
       <button id="tab-scoreboard" class="nav-tab" type="button" data-tab="scoreboard">🏆 Goals</button>
-      <button id="tab-highpass" class="nav-tab" type="button" data-tab="highpass">🎯 High Pass</button>
+      <button id="tab-highpass" class="nav-tab" type="button" data-tab="highpass">🎯 Pass</button>
+      <button id="tab-mvp" class="nav-tab" type="button" data-tab="mvp">⭐ MVP</button>
     </nav>
 
     <div id="view-squad" class="tab-view">
@@ -1832,6 +1957,43 @@
         <ul id="highpass-list" class="player-list"></ul>
       </section>
     </div>
+
+    <div id="view-mvp" class="tab-view hidden">
+      <section class="mvp-banner" aria-label="Man of the Match voting header">
+        <div>
+          <h2>⭐ Man of the Match (MVP)</h2>
+          <p>Only players who played can vote once per match date</p>
+        </div>
+        <div class="mvp-date-controls">
+          <input id="mvp-date-input" class="date-input" type="date" aria-label="Match date" />
+          <button id="mvp-save-next-btn" class="next-game-btn" type="button">✓ Save & Next Match</button>
+        </div>
+      </section>
+
+      <section class="voter-bar" aria-label="Select played player to vote">
+        <div class="voter-select-group">
+          <label class="voter-label" for="mvp-voter-select">Played Player:</label>
+          <select id="mvp-voter-select" class="pos-select" style="flex:1;max-width:210px;"></select>
+        </div>
+        <span id="mvp-voter-status" class="voter-status ready">1 vote left</span>
+      </section>
+
+      <section class="card" aria-label="Today's MVP voting">
+        <div class="col-header">
+          <span id="mvp-list-header">Played Squad</span>
+          <span id="mvp-progress-label">0 voted</span>
+        </div>
+        <ul id="mvp-vote-list" class="player-list"></ul>
+      </section>
+
+      <section class="card" aria-label="Date-wise MVP history">
+        <div class="col-header">
+          <span>📅 Date-wise MVP History</span>
+          <span>Winner</span>
+        </div>
+        <ul id="mvp-history-list" class="player-list"></ul>
+      </section>
+    </div>
   </main>
 
   <script type="module">
@@ -1922,9 +2084,11 @@
     const tabSquadBtn = document.getElementById('tab-squad');
     const tabScoreBtn = document.getElementById('tab-scoreboard');
     const tabHighPassBtn = document.getElementById('tab-highpass');
+    const tabMvpBtn = document.getElementById('tab-mvp');
     const viewSquadEl = document.getElementById('view-squad');
     const viewScoreEl = document.getElementById('view-scoreboard');
     const viewHighPassEl = document.getElementById('view-highpass');
+    const viewMvpEl = document.getElementById('view-mvp');
     const scoreboardListEl = document.getElementById('scoreboard-list');
     const totalGoalsPillEl = document.getElementById('total-goals-pill');
     const topPodiumEl = document.getElementById('top-scorers-podium');
@@ -1934,15 +2098,44 @@
     const voterSelectEl = document.getElementById('voter-select');
     const voterStatusEl = document.getElementById('voter-status');
     const highpassListEl = document.getElementById('highpass-list');
+    const mvpDateInputEl = document.getElementById('mvp-date-input');
+    const mvpSaveNextBtn = document.getElementById('mvp-save-next-btn');
+    const mvpVoterSelectEl = document.getElementById('mvp-voter-select');
+    const mvpVoterStatusEl = document.getElementById('mvp-voter-status');
+    const mvpListHeaderEl = document.getElementById('mvp-list-header');
+    const mvpProgressLabelEl = document.getElementById('mvp-progress-label');
+    const mvpVoteListEl = document.getElementById('mvp-vote-list');
+    const mvpHistoryListEl = document.getElementById('mvp-history-list');
 
     const POSITIONS = ['Striker', 'LW', 'RW', 'MF', 'CB', 'GK', 'All-Rounder'];
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatNiceDate(iso) {
+      if (!iso) return 'Unknown date';
+      const [y, m, d] = String(iso).split('-').map(Number);
+      if (!y || !m || !d) return iso;
+      return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
 
     let matchInfo = { ...INITIAL_STATE.match };
     let players = [...INITIAL_STATE.players];
     let tactics = {};
     let arrows = [];
     let highPass = { gameNumber: 1, voters: {} };
+    let mvp = { currentDate: getTodayISO(), voters: {}, history: [] };
     let selectedVoterId = localStorage.getItem('futsal_voter_id') || '';
+    let selectedMvpVoterId = localStorage.getItem('futsal_mvp_voter_id') || selectedVoterId;
     let selectedBenchId = null;
     let editingPlayerId = null;
     let activeTab = 'squad';
@@ -2008,6 +2201,7 @@
           tactics,
           arrows,
           highPass,
+          mvp,
           updatedAt: Date.now()
         });
         setLiveState(true, 'Live sync');
@@ -2483,11 +2677,135 @@
       }).join('');
     }
 
+    function renderMvp() {
+      const currentDate = mvp.currentDate || getTodayISO();
+      const voters = (mvp.voters && typeof mvp.voters === 'object') ? mvp.voters : {};
+      const history = Array.isArray(mvp.history) ? mvp.history : [];
+
+      if (mvpDateInputEl.value !== currentDate) {
+        mvpDateInputEl.value = currentDate;
+      }
+
+      // ONLY players who played (marked Coming) can vote & be voted for!
+      const playedPlayers = players.filter((p) => p.coming);
+
+      // Clear selected voter if they didn't play
+      if (selectedMvpVoterId && !playedPlayers.some((p) => p.id === selectedMvpVoterId)) {
+        selectedMvpVoterId = '';
+      }
+
+      mvpVoterSelectEl.innerHTML = `<option value="">-- Select played player --</option>` + playedPlayers.map((p) => `
+        <option value="${escapeHtml(p.id)}" ${selectedMvpVoterId === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.position)})</option>
+      `).join('');
+
+      const deviceVoteKey = `futsal_mvp_voted_${currentDate}`;
+      const deviceVotedFor = localStorage.getItem(deviceVoteKey) || '';
+      const playerVotedFor = selectedMvpVoterId ? (voters[selectedMvpVoterId] || '') : '';
+      const votedForId = playerVotedFor || deviceVotedFor;
+      const hasVotedToday = Boolean(votedForId);
+
+      const votedCount = Object.keys(voters).length;
+      mvpListHeaderEl.textContent = `Played on ${formatNiceDate(currentDate)} (${playedPlayers.length})`;
+      mvpProgressLabelEl.textContent = `${votedCount} / ${playedPlayers.length} voted`;
+
+      if (playedPlayers.length === 0) {
+        mvpVoterStatusEl.className = 'voter-status locked';
+        mvpVoterStatusEl.textContent = 'Mark players Coming in Squad tab first';
+      } else if (!selectedMvpVoterId && !deviceVotedFor) {
+        mvpVoterStatusEl.className = 'voter-status ready';
+        mvpVoterStatusEl.textContent = 'Only played players can vote (1 vote)';
+      } else if (hasVotedToday) {
+        const votedPlayer = players.find((p) => p.id === votedForId);
+        mvpVoterStatusEl.className = 'voter-status locked';
+        mvpVoterStatusEl.textContent = `⭐ Voted ${votedPlayer ? votedPlayer.name : ''} for ${formatNiceDate(currentDate)}`;
+      } else {
+        mvpVoterStatusEl.className = 'voter-status ready';
+        mvpVoterStatusEl.textContent = `1 MVP vote ready (${formatNiceDate(currentDate)})`;
+      }
+
+      // Tally votes for currentDate
+      const tally = {};
+      Object.values(voters).forEach((targetId) => {
+        tally[targetId] = (tally[targetId] || 0) + 1;
+      });
+
+      const rankedPlayed = [...playedPlayers].sort((a, b) => {
+        const diff = (tally[b.id] || 0) - (tally[a.id] || 0);
+        if (diff !== 0) return diff;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+
+      mvpVoteListEl.innerHTML = rankedPlayed.length
+        ? rankedPlayed.map((p, idx) => {
+            const origIdx = players.findIndex((x) => x.id === p.id);
+            const bg = AVATAR_COLORS[(origIdx >= 0 ? origIdx : idx) % AVATAR_COLORS.length];
+            const v = tally[p.id] || 0;
+            const rankNum = idx + 1;
+            const rankClass = rankNum === 1 && v > 0 ? 'rank-1' : '';
+            const rankDisplay = rankNum === 1 && v > 0 ? '⭐' : `#${rankNum}`;
+
+            const isSelf = selectedMvpVoterId === p.id;
+            const isVotedTarget = hasVotedToday && votedForId === p.id;
+            const disabled = !selectedMvpVoterId || hasVotedToday || isSelf;
+            const btnLabel = isVotedTarget ? '✓ Voted' : isSelf ? 'You' : '⭐ Vote';
+
+            return `
+              <li class="score-row">
+                <div class="rank-badge ${rankClass}">${rankDisplay}</div>
+                <div class="player-info">
+                  <div class="avatar" style="background: ${bg}">${escapeHtml(getInitials(p.name))}</div>
+                  <div class="player-text">
+                    <div class="player-name">${escapeHtml(p.name)}</div>
+                    <div class="player-pos">${escapeHtml(getFullPositionLabel(p.position))}</div>
+                  </div>
+                </div>
+                <div class="hp-right">
+                  <div class="hp-count" style="color:#fde047;">
+                    ${v}
+                    <span class="goal-unit">vote${v === 1 ? '' : 's'}</span>
+                  </div>
+                  <button
+                    class="mvp-vote-btn ${isVotedTarget ? 'voted-target' : ''}"
+                    type="button"
+                    data-mvp-vote="${escapeHtml(p.id)}"
+                    ${disabled ? 'disabled' : ''}>
+                    ${btnLabel}
+                  </button>
+                </div>
+              </li>
+            `;
+          }).join('')
+        : '<li class="mvp-history-row"><span class="player-pos">No played players marked Coming yet.</span></li>';
+
+      // Render date-wise MVP history (newest first)
+      const sortedHistory = [...history].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      mvpHistoryListEl.innerHTML = sortedHistory.length
+        ? sortedHistory.map((item) => {
+            const origIdx = players.findIndex((x) => x.id === item.winnerId);
+            const bg = AVATAR_COLORS[(origIdx >= 0 ? origIdx : 0) % AVATAR_COLORS.length];
+            return `
+              <li class="mvp-history-row">
+                <span class="mvp-date-tag">${escapeHtml(formatNiceDate(item.date))}</span>
+                <div class="mvp-winner-info">
+                  <div class="avatar" style="width:32px;height:32px;font-size:0.78rem;background:${bg}">${escapeHtml(getInitials(item.winnerName))}</div>
+                  <div class="player-text">
+                    <div class="player-name" style="font-size:0.9rem;">⭐ ${escapeHtml(item.winnerName)}</div>
+                    <div class="player-pos" style="font-size:0.72rem;">${escapeHtml(getFullPositionLabel(item.winnerPos))}</div>
+                  </div>
+                </div>
+                <span class="mvp-votes-chip">${item.votes} vote${item.votes === 1 ? '' : 's'}</span>
+              </li>
+            `;
+          }).join('')
+        : '<li class="mvp-history-row"><span class="player-pos">No saved matches yet — vote above, then tap "✓ Save & Next Match"!</span></li>';
+    }
+
     function render() {
       renderAttendance();
       renderTactics();
       renderScoreboard();
       renderHighPass();
+      renderMvp();
     }
 
     function placePlayer(id, x, y, side) {
@@ -2606,14 +2924,102 @@
       tabSquadBtn.classList.toggle('active', tab === 'squad');
       tabScoreBtn.classList.toggle('active', tab === 'scoreboard');
       tabHighPassBtn.classList.toggle('active', tab === 'highpass');
+      tabMvpBtn.classList.toggle('active', tab === 'mvp');
       viewSquadEl.classList.toggle('hidden', tab !== 'squad');
       viewScoreEl.classList.toggle('hidden', tab !== 'scoreboard');
       viewHighPassEl.classList.toggle('hidden', tab !== 'highpass');
+      viewMvpEl.classList.toggle('hidden', tab !== 'mvp');
     }
 
     tabSquadBtn.addEventListener('click', () => setTab('squad'));
     tabScoreBtn.addEventListener('click', () => setTab('scoreboard'));
     tabHighPassBtn.addEventListener('click', () => setTab('highpass'));
+    tabMvpBtn.addEventListener('click', () => setTab('mvp'));
+
+    // MVP date-wise voting handlers (only played players can vote once per match date)
+    mvpDateInputEl.addEventListener('change', () => {
+      const chosen = mvpDateInputEl.value;
+      if (!chosen) return;
+      mvp.currentDate = chosen;
+      renderMvp();
+      saveToFirebase();
+    });
+
+    mvpVoterSelectEl.addEventListener('change', () => {
+      selectedMvpVoterId = mvpVoterSelectEl.value;
+      if (selectedMvpVoterId) {
+        localStorage.setItem('futsal_mvp_voter_id', selectedMvpVoterId);
+      } else {
+        localStorage.removeItem('futsal_mvp_voter_id');
+      }
+      renderMvp();
+    });
+
+    mvpVoteListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mvp-vote]');
+      if (!btn || btn.disabled) return;
+
+      const targetId = btn.getAttribute('data-mvp-vote');
+      const currentDate = mvp.currentDate || getTodayISO();
+      const deviceVoteKey = `futsal_mvp_voted_${currentDate}`;
+
+      const voterPlayed = players.some((p) => p.id === selectedMvpVoterId && p.coming);
+      if (!voterPlayed || targetId === selectedMvpVoterId) return;
+      if (!mvp.voters || typeof mvp.voters !== 'object') mvp.voters = {};
+      if (mvp.voters[selectedMvpVoterId] || localStorage.getItem(deviceVoteKey)) return;
+
+      mvp.voters[selectedMvpVoterId] = targetId;
+      localStorage.setItem(deviceVoteKey, targetId);
+      renderMvp();
+      saveToFirebase();
+    });
+
+    mvpSaveNextBtn.addEventListener('click', () => {
+      const currentDate = mvp.currentDate || getTodayISO();
+      const voters = (mvp.voters && typeof mvp.voters === 'object') ? mvp.voters : {};
+      const tally = {};
+      Object.values(voters).forEach((tid) => {
+        tally[tid] = (tally[tid] || 0) + 1;
+      });
+
+      const entries = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        alert('No votes cast for this match date yet!');
+        return;
+      }
+
+      const [winnerId, winnerVotes] = entries[0];
+      const winner = players.find((p) => p.id === winnerId);
+      const winnerName = winner ? winner.name : winnerId;
+      const winnerPos = winner ? winner.position : '';
+
+      if (!confirm(`Save ${winnerName} (${winnerVotes} votes) as MVP for ${formatNiceDate(currentDate)} and start voting for the next match?`)) {
+        return;
+      }
+
+      if (!Array.isArray(mvp.history)) mvp.history = [];
+      // Replace entry if same date already exists, otherwise add new
+      mvp.history = mvp.history.filter((h) => h.date !== currentDate);
+      mvp.history.unshift({
+        date: currentDate,
+        winnerId,
+        winnerName,
+        winnerPos,
+        votes: winnerVotes,
+        totalVotes: Object.keys(voters).length
+      });
+
+      // Advance date by 1 day (or today if currentDate was in the past) for the next match
+      const [y, m, d] = currentDate.split('-').map(Number);
+      const nextDateObj = new Date(y, m - 1, d + 1);
+      const nextISO = `${nextDateObj.getFullYear()}-${String(nextDateObj.getMonth() + 1).padStart(2, '0')}-${String(nextDateObj.getDate()).padStart(2, '0')}`;
+      const todayISO = getTodayISO();
+      mvp.currentDate = todayISO > currentDate ? todayISO : nextISO;
+      mvp.voters = {};
+
+      renderMvp();
+      saveToFirebase();
+    });
 
     // High Pass voting handlers
     voterSelectEl.addEventListener('change', () => {
@@ -3070,6 +3476,7 @@
       if (data.tactics && typeof data.tactics === 'object') tactics = data.tactics;
       if (Array.isArray(data.arrows)) arrows = data.arrows;
       if (data.highPass && typeof data.highPass === 'object') highPass = data.highPass;
+      if (data.mvp && typeof data.mvp === 'object') mvp = data.mvp;
       render();
       setLiveState(true, 'Live sync');
     }
