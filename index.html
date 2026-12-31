@@ -1688,6 +1688,33 @@
       padding: 0 2px;
     }
 
+    .preset-assign-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .preset-assign-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .preset-assign-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .preset-assign-item .sim-select {
+      width: 100%;
+      padding: 5px 6px;
+      font-size: 0.72rem;
+    }
+
     .token-circle.preset-def {
       background: linear-gradient(135deg, #ef4444, #b91c1c);
       border-color: #fecaca;
@@ -2148,7 +2175,10 @@
           <div class="sim-toolbar">
             <button id="preset-play-btn" class="reset-btn sim-active" type="button">⏸ Pause</button>
             <button id="preset-reset-btn" class="reset-btn" type="button">↺ Reset</button>
+            <button id="preset-auto-names-btn" class="reset-btn" type="button">⚡ Auto-Fill Squad</button>
+            <button id="preset-clear-names-btn" class="reset-btn" type="button">Default Roles</button>
           </div>
+          <div id="preset-assign-grid" class="preset-assign-grid"></div>
         </div>
 
         <!-- Custom Mode Controls -->
@@ -2411,6 +2441,9 @@
     const presetDescEl = document.getElementById('preset-desc');
     const presetPlayBtn = document.getElementById('preset-play-btn');
     const presetResetBtn = document.getElementById('preset-reset-btn');
+    const presetAutoNamesBtn = document.getElementById('preset-auto-names-btn');
+    const presetClearNamesBtn = document.getElementById('preset-clear-names-btn');
+    const presetAssignGridEl = document.getElementById('preset-assign-grid');
     const tacticsLayoutEl = document.getElementById('tactics-layout');
     const speedBtns = document.querySelectorAll('.speed-btn');
     const tacticsHintEl = document.getElementById('tactics-hint');
@@ -2496,11 +2529,15 @@
     let presetStepElapsed = 0;
     let presetLastTs = 0;
     let savedCustomTactics = [];
+    let presetRoleNames = {};
     try {
       savedCustomTactics = JSON.parse(localStorage.getItem('futsal_saved_tactics') || '[]');
       if (!Array.isArray(savedCustomTactics)) savedCustomTactics = [];
+      presetRoleNames = JSON.parse(localStorage.getItem('futsal_preset_names') || '{}');
+      if (!presetRoleNames || typeof presetRoleNames !== 'object') presetRoleNames = {};
     } catch (_) {
       savedCustomTactics = [];
+      presetRoleNames = {};
     }
 
     function getInitials(name) {
@@ -3766,6 +3803,99 @@
       }
     };
 
+    function getPresetNameMap(presetKey) {
+      return (presetRoleNames && presetRoleNames[presetKey]) ? presetRoleNames[presetKey] : {};
+    }
+
+    function setPresetRoleName(presetKey, tokenId, name) {
+      if (!presetRoleNames[presetKey]) presetRoleNames[presetKey] = {};
+      const clean = String(name || '').trim().slice(0, 24);
+      if (clean) presetRoleNames[presetKey][tokenId] = clean;
+      else delete presetRoleNames[presetKey][tokenId];
+      localStorage.setItem('futsal_preset_names', JSON.stringify(presetRoleNames));
+    }
+
+    function formatPresetBanner(preset, rawBanner) {
+      const names = getPresetNameMap(activePresetKey);
+      let out = rawBanner;
+      preset.tokens.forEach((tok) => {
+        if (tok.team !== 'atk') return;
+        const custom = names[tok.id];
+        if (!custom) return;
+        // Replace role name or code label in banner with the assigned player's real name
+        const roleRe = new RegExp(`\\b${tok.role.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g');
+        out = out.replace(roleRe, custom);
+        if (tok.label !== tok.role) {
+          const labelRe = new RegExp(`\\b${tok.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g');
+          out = out.replace(labelRe, custom);
+        }
+      });
+      return out;
+    }
+
+    function renderPresetAssignControls(preset) {
+      const names = getPresetNameMap(activePresetKey);
+      const atkTokens = preset.tokens.filter((t) => t.team === 'atk');
+      const sortedSquad = [...players].sort((a, b) => Number(Boolean(b.coming)) - Number(Boolean(a.coming)));
+
+      presetAssignGridEl.innerHTML = atkTokens.map((tok) => {
+        const currentName = names[tok.id] || '';
+        const isSquadMatch = sortedSquad.some((p) => p.name === currentName);
+        return `
+          <div class="preset-assign-item">
+            <label class="preset-assign-label">${escapeHtml(tok.role)}</label>
+            <select class="sim-select" data-preset-role="${escapeHtml(tok.id)}">
+              <option value="">${escapeHtml(tok.role)} (Default)</option>
+              ${currentName && !isSquadMatch ? `<option value="${escapeHtml(currentName)}" selected>${escapeHtml(currentName)}</option>` : ''}
+              ${sortedSquad.map((p) => `<option value="${escapeHtml(p.name)}" ${currentName === p.name ? 'selected' : ''}>${escapeHtml(p.name)}${p.coming ? '' : ' (out)'}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function autoFillPresetNames() {
+      const preset = TOP_FUTSAL_TACTICS[activePresetKey] || TOP_FUTSAL_TACTICS['3-1'];
+      const pool = [...players.filter((p) => p.coming), ...players.filter((p) => !p.coming)];
+      const used = new Set();
+
+      const pickForBuckets = (buckets) => {
+        for (const b of buckets) {
+          const found = pool.find((p) => !used.has(p.id) && getPosBucketCode(p.position) === b);
+          if (found) { used.add(found.id); return found.name; }
+        }
+        const fallback = pool.find((p) => !used.has(p.id));
+        if (fallback) { used.add(fallback.id); return fallback.name; }
+        return '';
+      };
+
+      const rolePrefs = {
+        gk: ['GK'],
+        fgk: ['GK', 'MF', 'CB'],
+        fx: ['CB', 'MF'],
+        df1: ['CB', 'MF'],
+        df2: ['CB', 'MF'],
+        la: ['LW', 'MF', 'RW'],
+        ra: ['RW', 'LW', 'MF'],
+        pv: ['ST', 'LW', 'RW'],
+        fw1: ['ST', 'LW'],
+        fw2: ['RW', 'ST', 'LW'],
+        lp: ['LW', 'ST'],
+        rp: ['RW', 'ST'],
+        p1: ['LW', 'MF'],
+        p2: ['CB', 'MF'],
+        p3: ['RW', 'MF'],
+        p4: ['ST', 'CB']
+      };
+
+      preset.tokens.filter((t) => t.team === 'atk').forEach((tok) => {
+        const picked = pickForBuckets(rolePrefs[tok.id] || ['MF', 'CB', 'LW', 'RW', 'ST']);
+        if (picked) setPresetRoleName(activePresetKey, tok.id, picked);
+      });
+
+      renderPresetBoard();
+    }
+
     function stopPresetAnimation() {
       presetPlaying = false;
       if (presetRafId) cancelAnimationFrame(presetRafId);
@@ -3776,12 +3906,14 @@
 
     function renderPresetBoard() {
       const preset = TOP_FUTSAL_TACTICS[activePresetKey] || TOP_FUTSAL_TACTICS['3-1'];
+      const names = getPresetNameMap(activePresetKey);
       presetDescEl.textContent = preset.desc;
+      renderPresetAssignControls(preset);
       arrowsLayerEl.innerHTML = '';
       arrowPreviewLayerEl.innerHTML = '';
 
       const step = preset.steps[presetStepIdx] || preset.steps[0];
-      simBannerEl.textContent = step.banner;
+      simBannerEl.textContent = formatPresetBanner(preset, step.banner);
       simBannerEl.classList.add('show');
       simBallEl.classList.remove('hidden');
       simBallEl.style.left = `${step.ball[0]}%`;
@@ -3790,10 +3922,17 @@
       pitchPlayersEl.innerHTML = preset.tokens.map((tok) => {
         const [x, y] = step.pos[tok.id] || [50, 50];
         const cls = tok.team === 'def' ? 'preset-def' : 'side-left';
+        const customName = tok.team === 'atk' ? (names[tok.id] || '') : '';
+        const circleText = customName ? getInitials(customName) : tok.label;
+        const displayName = customName || tok.role;
         return `
-          <div class="pitch-player" data-preset-tok="${tok.id}" style="left:${x}%;top:${y}%;cursor:default;">
-            <div class="token-circle ${cls}">${tok.label}</div>
-            ${tok.team === 'atk' ? `<span class="token-name">${tok.role}</span>` : ''}
+          <div class="pitch-player"
+               data-preset-tok="${tok.id}"
+               ${tok.team === 'atk' ? `data-preset-rename="${tok.id}" title="Click to rename ${escapeHtml(tok.role)}"` : ''}
+               style="left:${x}%;top:${y}%;cursor:${tok.team === 'atk' ? 'pointer' : 'default'};">
+            <div class="token-circle ${cls}">${escapeHtml(circleText)}</div>
+            ${tok.team === 'atk' ? `<span class="token-name">${escapeHtml(displayName)}</span>` : ''}
+            ${customName ? `<span class="pitch-pos">${escapeHtml(tok.role)}</span>` : ''}
           </div>
         `;
       }).join('');
@@ -3844,7 +3983,9 @@
         simBallEl.style.left = `${bx}%`;
         simBallEl.style.top = `${by}%`;
         simBallEl.style.transform = `translate(-50%, -50%) rotate(${Math.round(ease * 360)}deg)`;
-        simBannerEl.textContent = nextIdx === 0 && rawT > 0.7 ? '↺ Looping play...' : next.banner;
+        simBannerEl.textContent = nextIdx === 0 && rawT > 0.7
+          ? '↺ Looping play...'
+          : formatPresetBanner(preset, next.banner);
 
         if (presetStepElapsed >= curr.duration) {
           presetStepElapsed = 0;
@@ -3911,6 +4052,38 @@
       presetStepElapsed = 0;
       renderPresetBoard();
       startPresetAnimation();
+    });
+
+    presetAutoNamesBtn.addEventListener('click', autoFillPresetNames);
+
+    presetClearNamesBtn.addEventListener('click', () => {
+      delete presetRoleNames[activePresetKey];
+      localStorage.setItem('futsal_preset_names', JSON.stringify(presetRoleNames));
+      renderPresetBoard();
+    });
+
+    presetAssignGridEl.addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-preset-role]');
+      if (!sel) return;
+      const roleId = sel.getAttribute('data-preset-role');
+      setPresetRoleName(activePresetKey, roleId, sel.value);
+      renderPresetBoard();
+    });
+
+    // Click any attacking player directly on the preset pitch to type a custom name
+    pitchPlayersEl.addEventListener('click', (e) => {
+      if (tacticsMode !== 'presets') return;
+      const tokEl = e.target.closest('[data-preset-rename]');
+      if (!tokEl) return;
+      const roleId = tokEl.getAttribute('data-preset-rename');
+      const preset = TOP_FUTSAL_TACTICS[activePresetKey];
+      const tok = preset && preset.tokens.find((t) => t.id === roleId);
+      if (!tok) return;
+      const current = getPresetNameMap(activePresetKey)[roleId] || '';
+      const entered = prompt(`Assign player name for ${tok.role} (leave empty for default):`, current);
+      if (entered === null) return;
+      setPresetRoleName(activePresetKey, roleId, entered);
+      renderPresetBoard();
     });
 
     speedBtns.forEach((btn) => {
