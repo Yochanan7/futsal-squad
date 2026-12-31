@@ -1447,9 +1447,275 @@
       transition: stroke 0.15s ease;
     }
 
+    .arrow-path.run-arrow {
+      stroke: #22d3ee;
+      stroke-dasharray: 6 5;
+    }
+
     .arrow-path.preview {
-      stroke: rgba(253, 224, 71, 0.75);
+      stroke: rgba(253, 224, 71, 0.8);
       stroke-dasharray: 5 5;
+    }
+
+    .arrow-path.preview.run-arrow {
+      stroke: rgba(34, 211, 238, 0.85);
+    }
+
+    .arrow-step-bg {
+      fill: #0b1117;
+      stroke: #fde047;
+      stroke-width: 1.4;
+    }
+
+    .arrow-step-bg.run-arrow {
+      stroke: #22d3ee;
+    }
+
+    .arrow-step-num {
+      fill: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    /* Tactical Simulations Panel */
+    .sim-panel {
+      background: rgba(11, 17, 23, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sim-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sim-mode-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .sim-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sim-mode-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: rgba(52, 211, 153, 0.22);
+      color: #34d399;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-pill.active {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #34d399;
+    }
+
+    .preset-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sim-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .rand-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+    }
+
+    .rand-check input {
+      accent-color: #34d399;
+    }
+
+    .arrow-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-line {
+      width: 18px;
+      height: 0;
+      border-top: 2.5px solid #fde047;
+    }
+
+    .legend-line.run {
+      border-top: 2.5px dashed #22d3ee;
+    }
+
+    .sim-controls-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-controls-group.hidden {
+      display: none;
+    }
+
+    .saved-tactics-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      color: #ddd6fe;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .saved-chip-del {
+      background: transparent;
+      border: none;
+      color: #fda4af;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.8rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .token-circle.preset-def {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border-color: #fecaca;
+      width: 34px;
+      height: 34px;
+      font-size: 0.68rem;
+    }
+
+    .tactics-layout.preset-mode {
+      grid-template-columns: 1fr;
+    }
+
+    .tactics-layout.preset-mode .sideline {
+      display: none;
+    }
+
+    .tactics-layout.preset-mode .pitch {
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .tactics-card.fullscreen .tactics-layout.preset-mode {
+      grid-template-columns: auto;
+      justify-content: center;
+    }
+
+    .tactics-card.fullscreen .tactics-layout.preset-mode .pitch {
+      max-width: 100%;
     }
 
     .arrow-hit {
@@ -1848,19 +2114,71 @@
     <section id="tactics-card" class="tactics-card" aria-label="Futsal tactics board">
       <div class="tactics-header">
         <div class="tactics-title">
-          <h2>📋 Match Tactics</h2>
+          <h2>📋 Tactical Simulations</h2>
           <p id="tactics-hint" class="tactics-hint">Drag (or tap) players from Blue/Yellow onto the pitch</p>
         </div>
         <div class="tactics-actions">
-          <button id="arrow-mode-btn" class="reset-btn" type="button">↗ Arrow</button>
-          <button id="sim-btn" class="reset-btn" type="button">▶ Simulate</button>
-          <button id="clear-arrows-btn" class="reset-btn hidden" type="button">Clear Arrows</button>
-          <button id="reset-tactics" class="reset-btn" type="button">Reset Pitch</button>
           <button id="fullscreen-tactics-btn" class="reset-btn" type="button" title="Toggle full screen">⛶ Full</button>
         </div>
       </div>
 
-      <div class="tactics-layout">
+      <div class="sim-panel">
+        <div class="sim-mode-bar">
+          <div class="sim-mode-switch" role="tablist" aria-label="Tactics mode">
+            <button id="mode-custom-btn" class="sim-mode-btn active" type="button">✏️ Custom Mode</button>
+            <button id="mode-presets-btn" class="sim-mode-btn" type="button">🏆 Top 5 Tactics</button>
+          </div>
+          <div class="speed-group" aria-label="Simulation speed">
+            <button class="speed-btn" type="button" data-speed="0.5">0.5x</button>
+            <button class="speed-btn active" type="button" data-speed="1">1x</button>
+            <button class="speed-btn" type="button" data-speed="2">2x</button>
+          </div>
+        </div>
+
+        <!-- Preset Tactics Controls -->
+        <div id="preset-controls" class="sim-controls-group hidden">
+          <div id="preset-pills" class="preset-pills">
+            <button class="preset-pill active" type="button" data-preset="3-1">#1 · 3-1 Pivot</button>
+            <button class="preset-pill" type="button" data-preset="1-2-1">#2 · 1-2-1 Diamond</button>
+            <button class="preset-pill" type="button" data-preset="4-0">#3 · 4-0 Rotation</button>
+            <button class="preset-pill" type="button" data-preset="2-2">#4 · 2-2 Box</button>
+            <button class="preset-pill" type="button" data-preset="5-0">#5 · 5-0 Power Play</button>
+          </div>
+          <p id="preset-desc" class="preset-desc"></p>
+          <div class="sim-toolbar">
+            <button id="preset-play-btn" class="reset-btn sim-active" type="button">⏸ Pause</button>
+            <button id="preset-reset-btn" class="reset-btn" type="button">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Custom Mode Controls -->
+        <div id="custom-controls" class="sim-controls-group">
+          <div class="sim-toolbar">
+            <button id="arrow-mode-btn" class="reset-btn" type="button">↗ Arrow</button>
+            <button id="sim-btn" class="reset-btn" type="button">▶ Run Simulation</button>
+            <button id="undo-arrow-btn" class="reset-btn hidden" type="button">↶ Undo Arrow</button>
+            <button id="clear-arrows-btn" class="reset-btn hidden" type="button">Clear Arrows</button>
+            <button id="reset-tactics" class="reset-btn" type="button">Clear Board</button>
+            <button id="save-tactic-btn" class="reset-btn" type="button">💾 Save Tactic</button>
+          </div>
+          <div class="sim-toolbar">
+            <select id="ball-start-select" class="sim-select" aria-label="Ball start player">
+              <option value="auto">⚽ Start: GK (Auto)</option>
+            </select>
+            <label class="rand-check">
+              <input id="randomize-play-cb" type="checkbox" checked />
+              Randomize Play
+            </label>
+          </div>
+          <div class="arrow-legend">
+            <span class="legend-item"><span class="legend-line"></span> Pass / Shot (Player→Player/Goal)</span>
+            <span class="legend-item"><span class="legend-line run"></span> Player Run (Player→Space)</span>
+          </div>
+          <div id="saved-tactics-bar" class="saved-tactics-bar"></div>
+        </div>
+      </div>
+
+      <div id="tactics-layout" class="tactics-layout">
         <div class="sideline left">
           <span id="left-label" class="sideline-label">Team A</span>
           <div id="left-bench" class="sideline-list"></div>
@@ -1884,8 +2202,14 @@
               <marker id="arrowhead" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
                 <polygon points="0 0.5, 6.5 3.5, 0 6.5" fill="#fde047" />
               </marker>
+              <marker id="arrowhead-run" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+                <polygon points="0 0.5, 6.5 3.5, 0 6.5" fill="#22d3ee" />
+              </marker>
               <marker id="arrowhead-preview" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
-                <polygon points="0 0.5, 6.5 3.5, 0 6.5" fill="rgba(253, 224, 71, 0.8)" />
+                <polygon points="0 0.5, 6.5 3.5, 0 6.5" fill="rgba(253, 224, 71, 0.85)" />
+              </marker>
+              <marker id="arrowhead-preview-run" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+                <polygon points="0 0.5, 6.5 3.5, 0 6.5" fill="rgba(34, 211, 238, 0.85)" />
               </marker>
             </defs>
             <g id="arrows-layer"></g>
@@ -2074,6 +2398,21 @@
     const simBallEl = document.getElementById('sim-ball');
     const simBannerEl = document.getElementById('sim-banner');
     const clearArrowsBtn = document.getElementById('clear-arrows-btn');
+    const undoArrowBtn = document.getElementById('undo-arrow-btn');
+    const saveTacticBtn = document.getElementById('save-tactic-btn');
+    const savedTacticsBarEl = document.getElementById('saved-tactics-bar');
+    const ballStartSelectEl = document.getElementById('ball-start-select');
+    const randomizePlayCb = document.getElementById('randomize-play-cb');
+    const modeCustomBtn = document.getElementById('mode-custom-btn');
+    const modePresetsBtn = document.getElementById('mode-presets-btn');
+    const presetControlsEl = document.getElementById('preset-controls');
+    const customControlsEl = document.getElementById('custom-controls');
+    const presetPillsEl = document.getElementById('preset-pills');
+    const presetDescEl = document.getElementById('preset-desc');
+    const presetPlayBtn = document.getElementById('preset-play-btn');
+    const presetResetBtn = document.getElementById('preset-reset-btn');
+    const tacticsLayoutEl = document.getElementById('tactics-layout');
+    const speedBtns = document.querySelectorAll('.speed-btn');
     const tacticsHintEl = document.getElementById('tactics-hint');
     const tacticsCardEl = document.getElementById('tactics-card');
     const fullscreenTacticsBtn = document.getElementById('fullscreen-tactics-btn');
@@ -2148,6 +2487,21 @@
     let simTimeoutId = null;
     let simPositions = null;
     let simBallHolderId = null;
+    let tacticsMode = 'custom'; // 'custom' | 'presets'
+    let simSpeed = 1;
+    let activePresetKey = '3-1';
+    let presetPlaying = false;
+    let presetRafId = null;
+    let presetStepIdx = 0;
+    let presetStepElapsed = 0;
+    let presetLastTs = 0;
+    let savedCustomTactics = [];
+    try {
+      savedCustomTactics = JSON.parse(localStorage.getItem('futsal_saved_tactics') || '[]');
+      if (!Array.isArray(savedCustomTactics)) savedCustomTactics = [];
+    } catch (_) {
+      savedCustomTactics = [];
+    }
 
     function getInitials(name) {
       return (name || '?')
@@ -2362,6 +2716,11 @@
     }
 
     function renderTactics() {
+      if (tacticsMode === 'presets') {
+        renderPresetBoard();
+        return;
+      }
+
       const leftRemaining = [];
       const rightRemaining = [];
       const onPitch = [];
@@ -2387,6 +2746,12 @@
       leftLabelEl.textContent = `Blue (${leftRemaining.length})`;
       rightLabelEl.textContent = `Yellow (${rightRemaining.length})`;
       pitchEl.classList.toggle('drop-ready', Boolean(selectedBenchId));
+
+      // Update Ball Start player dropdown
+      const prevStart = ballStartSelectEl.value || 'auto';
+      ballStartSelectEl.innerHTML = `<option value="auto">⚽ Start: GK (Auto)</option>` + onPitch.map(({ player }) => `
+        <option value="${escapeHtml(player.id)}" ${prevStart === player.id ? 'selected' : ''}>⚽ Start: ${escapeHtml(player.name)}</option>
+      `).join('');
 
       const renderBenchItem = ({ player, side }) => `
         <div class="bench-token ${selectedBenchId === player.id ? 'selected' : ''}"
@@ -2422,9 +2787,20 @@
       `).join('');
 
       renderArrows();
+      renderSavedTacticsBar();
     }
 
-    function buildSmoothArrowPath(x1Pct, y1Pct, x2Pct, y2Pct, curveOffset = 0, trimStart = 20, trimEnd = 22) {
+    function isGoalZone(x, y) {
+      return (y <= 15 || y >= 85) && x >= 26 && x <= 74;
+    }
+
+    function isRunArrow(a) {
+      if (a.type === 'run') return true;
+      if (a.to) return false;
+      return !isGoalZone(a.toX, a.toY);
+    }
+
+    function buildSmoothArrowGeom(x1Pct, y1Pct, x2Pct, y2Pct, curveOffset = 0, trimStart = 20, trimEnd = 22) {
       const x1 = (x1Pct / 100) * 250;
       const y1 = (y1Pct / 100) * 400;
       const x2 = (x2Pct / 100) * 250;
@@ -2433,7 +2809,7 @@
       const dx = x2 - x1;
       const dy = y2 - y1;
       const dist = Math.hypot(dx, dy);
-      if (dist < 18) return '';
+      if (dist < 18) return null;
 
       const ux = dx / dist;
       const uy = dy / dist;
@@ -2448,10 +2824,28 @@
       const mx = (sx + ex) / 2 + nx * curveOffset;
       const my = (sy + ey) / 2 + ny * curveOffset;
 
-      return `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      // Exact midpoint on the quadratic Bezier curve (t = 0.5) for step badge
+      const midX = 0.25 * sx + 0.5 * mx + 0.25 * ex;
+      const midY = 0.25 * sy + 0.5 * my + 0.25 * ey;
+
+      return {
+        d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+        midX: midX.toFixed(1),
+        midY: midY.toFixed(1)
+      };
+    }
+
+    function buildSmoothArrowPath(x1Pct, y1Pct, x2Pct, y2Pct, curveOffset = 0, trimStart = 20, trimEnd = 22) {
+      const g = buildSmoothArrowGeom(x1Pct, y1Pct, x2Pct, y2Pct, curveOffset, trimStart, trimEnd);
+      return g ? g.d : '';
     }
 
     function renderArrows(overridePos = null) {
+      if (tacticsMode === 'presets') {
+        arrowsLayerEl.innerHTML = '';
+        return;
+      }
+
       const validArrows = arrows.filter((a) => {
         if (!tactics[a.from]) return false;
         if (a.to && !tactics[a.to]) return false;
@@ -2459,6 +2853,7 @@
       });
 
       clearArrowsBtn.classList.toggle('hidden', validArrows.length === 0);
+      undoArrowBtn.classList.toggle('hidden', validArrows.length === 0);
 
       const getPos = (id) => {
         if (simRunning && simPositions && simPositions[id]) return simPositions[id];
@@ -2466,24 +2861,42 @@
         return tactics[id];
       };
 
-      arrowsLayerEl.innerHTML = validArrows.map((a) => {
+      arrowsLayerEl.innerHTML = validArrows.map((a, idx) => {
         const fromPos = getPos(a.from);
         const toPos = a.to ? getPos(a.to) : { x: a.toX, y: a.toY };
         if (!fromPos || !toPos) return '';
 
-        // If a reverse arrow exists (goes & receives between same two players), curve them apart smoothly!
         const hasReverse = a.to && validArrows.some((other) => other.from === a.to && other.to === a.from);
         const curve = hasReverse ? 22 : 10;
-        const d = buildSmoothArrowPath(fromPos.x, fromPos.y, toPos.x, toPos.y, curve, 20, a.to ? 24 : 6);
-        if (!d) return '';
+        const geom = buildSmoothArrowGeom(fromPos.x, fromPos.y, toPos.x, toPos.y, curve, 20, a.to ? 24 : 6);
+        if (!geom) return '';
+
+        const run = isRunArrow(a);
+        const marker = run ? 'url(#arrowhead-run)' : 'url(#arrowhead)';
+        const runCls = run ? 'run-arrow' : '';
 
         return `
           <g data-arrow-id="${escapeHtml(a.id)}">
-            <path class="arrow-path" d="${d}" marker-end="url(#arrowhead)" />
-            <path class="arrow-hit" d="${d}" data-delete-arrow="${escapeHtml(a.id)}"><title>Tap to delete arrow</title></path>
+            <path class="arrow-path ${runCls}" d="${geom.d}" marker-end="${marker}" />
+            <circle class="arrow-step-bg ${runCls}" cx="${geom.midX}" cy="${geom.midY}" r="7.5" />
+            <text class="arrow-step-num" x="${geom.midX}" y="${geom.midY}">${idx + 1}</text>
+            <path class="arrow-hit" d="${geom.d}" data-delete-arrow="${escapeHtml(a.id)}"><title>Step ${idx + 1} · Tap to delete</title></path>
           </g>
         `;
       }).join('');
+    }
+
+    function renderSavedTacticsBar() {
+      if (!savedCustomTactics.length) {
+        savedTacticsBarEl.innerHTML = '';
+        return;
+      }
+      savedTacticsBarEl.innerHTML = savedCustomTactics.map((item) => `
+        <span class="saved-chip" data-load-tactic="${escapeHtml(item.id)}" title="Load saved tactic">
+          <span>▶ ${escapeHtml(item.name)}</span>
+          <button class="saved-chip-del" type="button" data-del-tactic="${escapeHtml(item.id)}" title="Delete saved tactic">×</button>
+        </span>
+      `).join('');
     }
 
     function setArrowMode(enabled) {
@@ -3085,7 +3498,429 @@
       saveToFirebase();
     });
 
-    // ==================== TACTICAL BALL & PLAYER SIMULATION ====================
+    // ==================== TOP 5 RANKED FUTSAL TACTICS PRESETS ====================
+    const TOP_FUTSAL_TACTICS = {
+      '3-1': {
+        name: '#1 — 3-1 System (Pivot Attack)',
+        desc: 'GK → Fixo → Left Ala → Right Ala diagonal overlap → Pivot feet → layoff to arriving Ala for the finish.',
+        tokens: [
+          { id: 'gk', label: 'GK', role: 'GK', team: 'atk' },
+          { id: 'fx', label: 'FX', role: 'Fixo', team: 'atk' },
+          { id: 'la', label: 'LA', role: 'Left Ala', team: 'atk' },
+          { id: 'ra', label: 'RA', role: 'Right Ala', team: 'atk' },
+          { id: 'pv', label: 'PV', role: 'Pivot', team: 'atk' },
+          { id: 'dgk', label: 'GK', role: 'Def', team: 'def' },
+          { id: 'd1', label: 'D1', role: 'Def', team: 'def' },
+          { id: 'd2', label: 'D2', role: 'Def', team: 'def' },
+          { id: 'd3', label: 'D3', role: 'Def', team: 'def' },
+          { id: 'd4', label: 'D4', role: 'Def', team: 'def' }
+        ],
+        steps: [
+          {
+            banner: '3-1 Setup · Ball with GK',
+            duration: 900,
+            ball: [50, 89],
+            pos: { gk:[50,91], fx:[50,74], la:[18,54], ra:[82,54], pv:[50,26], dgk:[50,8], d1:[50,36], d2:[30,52], d3:[70,52], d4:[50,65] }
+          },
+          {
+            banner: '1. GK plays short to Fixo',
+            duration: 1000,
+            ball: [50, 72],
+            pos: { gk:[50,91], fx:[50,72], la:[17,52], ra:[83,52], pv:[50,26], dgk:[50,8], d1:[50,36], d2:[32,52], d3:[68,52], d4:[50,62] }
+          },
+          {
+            banner: '2. Fixo passes wide to Left Ala',
+            duration: 1100,
+            ball: [18, 48],
+            pos: { gk:[46,91], fx:[42,68], la:[18,48], ra:[78,44], pv:[46,25], dgk:[47,8], d1:[46,34], d2:[26,46], d3:[62,48], d4:[44,58] }
+          },
+          {
+            banner: '3. Right Ala cuts diagonally · Feed into Pivot',
+            duration: 1200,
+            ball: [46, 24],
+            pos: { gk:[48,91], fx:[38,64], la:[20,44], ra:[64,34], pv:[46,24], dgk:[49,8], d1:[48,32], d2:[28,44], d3:[60,44], d4:[42,54] }
+          },
+          {
+            banner: '4. Pivot lays off to arriving Right Ala',
+            duration: 950,
+            ball: [62, 26],
+            pos: { gk:[50,91], fx:[42,62], la:[24,38], ra:[62,26], pv:[42,22], dgk:[53,8], d1:[46,30], d2:[32,40], d3:[58,38], d4:[46,50] }
+          },
+          {
+            banner: '🥅 GOAL! Right Ala finishes into corner',
+            duration: 1100,
+            ball: [54, 6],
+            pos: { gk:[50,91], fx:[44,60], la:[26,34], ra:[60,22], pv:[40,20], dgk:[56,8], d1:[48,28], d2:[34,38], d3:[58,34], d4:[48,48] }
+          }
+        ]
+      },
+      '1-2-1': {
+        name: '#2 — 1-2-1 Diamond (Quick Rotation)',
+        desc: 'Continuous diamond rotation — passing triangles shift players into open lanes to goal.',
+        tokens: [
+          { id: 'gk', label: 'GK', role: 'GK', team: 'atk' },
+          { id: 'fx', label: 'FX', role: 'Fixo', team: 'atk' },
+          { id: 'la', label: 'LA', role: 'Left Ala', team: 'atk' },
+          { id: 'ra', label: 'RA', role: 'Right Ala', team: 'atk' },
+          { id: 'pv', label: 'PV', role: 'Pivot', team: 'atk' },
+          { id: 'dgk', label: 'GK', role: 'Def', team: 'def' },
+          { id: 'd1', label: 'D1', role: 'Def', team: 'def' },
+          { id: 'd2', label: 'D2', role: 'Def', team: 'def' },
+          { id: 'd3', label: 'D3', role: 'Def', team: 'def' },
+          { id: 'd4', label: 'D4', role: 'Def', team: 'def' }
+        ],
+        steps: [
+          {
+            banner: '1-2-1 Diamond Setup',
+            duration: 900,
+            ball: [50, 72],
+            pos: { gk:[50,91], fx:[50,73], la:[20,52], ra:[80,52], pv:[50,28], dgk:[50,8], d1:[50,37], d2:[32,52], d3:[68,52], d4:[50,64] }
+          },
+          {
+            banner: '1. Fixo plays Left Ala · Triangle formed',
+            duration: 1050,
+            ball: [20, 50],
+            pos: { gk:[46,91], fx:[44,70], la:[20,50], ra:[76,50], pv:[48,28], dgk:[48,8], d1:[46,36], d2:[28,48], d3:[64,50], d4:[46,62] }
+          },
+          {
+            banner: '2. Left Ala feeds Pivot & rotates high · Diamond shifts',
+            duration: 1200,
+            ball: [50, 28],
+            pos: { gk:[48,91], fx:[24,58], la:[28,32], ra:[54,60], pv:[50,28], dgk:[50,8], d1:[48,36], d2:[30,44], d3:[62,48], d4:[46,56] }
+          },
+          {
+            banner: '3. Pivot lays off to rotating Right Ala',
+            duration: 1050,
+            ball: [54, 56],
+            pos: { gk:[50,91], fx:[20,48], la:[40,28], ra:[54,56], pv:[76,30], dgk:[50,8], d1:[56,36], d2:[32,46], d3:[66,44], d4:[52,50] }
+          },
+          {
+            banner: '4. Quick switch to Fixo · Central lane opens!',
+            duration: 1100,
+            ball: [22, 46],
+            pos: { gk:[48,91], fx:[22,46], la:[46,24], ra:[58,52], pv:[78,28], dgk:[48,8], d1:[62,34], d2:[28,44], d3:[68,42], d4:[48,48] }
+          },
+          {
+            banner: '🥅 GOAL! Through-ball into open central lane',
+            duration: 1150,
+            ball: [48, 6],
+            pos: { gk:[48,91], fx:[24,44], la:[48,18], ra:[56,48], pv:[76,26], dgk:[52,8], d1:[60,30], d2:[32,40], d3:[66,38], d4:[48,44] }
+          }
+        ]
+      },
+      '4-0': {
+        name: '#3 — 4-0 Rotation (Total Fluidity)',
+        desc: 'No fixed Pivot — fast 1-2 give-and-go passes, overlapping sideline runs & constant swaps to break the press.',
+        tokens: [
+          { id: 'gk', label: 'GK', role: 'GK', team: 'atk' },
+          { id: 'p1', label: 'P1', role: 'Outfield', team: 'atk' },
+          { id: 'p2', label: 'P2', role: 'Outfield', team: 'atk' },
+          { id: 'p3', label: 'P3', role: 'Outfield', team: 'atk' },
+          { id: 'p4', label: 'P4', role: 'Outfield', team: 'atk' },
+          { id: 'dgk', label: 'GK', role: 'Def', team: 'def' },
+          { id: 'd1', label: 'D1', role: 'Def', team: 'def' },
+          { id: 'd2', label: 'D2', role: 'Def', team: 'def' },
+          { id: 'd3', label: 'D3', role: 'Def', team: 'def' },
+          { id: 'd4', label: 'D4', role: 'Def', team: 'def' }
+        ],
+        steps: [
+          {
+            banner: '4-0 Flat Line · High Tempo Build-up',
+            duration: 850,
+            ball: [39, 62],
+            pos: { gk:[50,91], p1:[18,62], p2:[39,62], p3:[61,62], p4:[82,62], dgk:[50,8], d1:[22,50], d2:[42,50], d3:[58,50], d4:[78,50] }
+          },
+          {
+            banner: '1. Fast 1-2 pass · P1 sprints in behind left',
+            duration: 1050,
+            ball: [61, 60],
+            pos: { gk:[50,91], p1:[16,36], p2:[42,58], p3:[61,60], p4:[82,56], dgk:[48,8], d1:[22,42], d2:[44,48], d3:[60,52], d4:[78,48] }
+          },
+          {
+            banner: '2. P3 bounces to P2 & overlaps wide right · P4 covers',
+            duration: 1150,
+            ball: [42, 54],
+            pos: { gk:[50,91], p1:[24,26], p2:[42,54], p3:[84,36], p4:[60,64], dgk:[50,8], d1:[28,36], d2:[44,44], d3:[70,42], d4:[62,52] }
+          },
+          {
+            banner: '3. P2 splits press to overlapping P3 on right flank',
+            duration: 1100,
+            ball: [84, 30],
+            pos: { gk:[52,91], p1:[44,22], p2:[46,48], p3:[84,30], p4:[58,60], dgk:[54,8], d1:[38,32], d2:[50,38], d3:[76,34], d4:[62,48] }
+          },
+          {
+            banner: '4. P3 squares low across the box to P1!',
+            duration: 950,
+            ball: [46, 20],
+            pos: { gk:[52,91], p1:[46,20], p2:[52,42], p3:[82,26], p4:[58,56], dgk:[52,8], d1:[42,28], d2:[54,34], d3:[74,30], d4:[62,44] }
+          },
+          {
+            banner: '🥅 GOAL! Total fluidity finish',
+            duration: 1050,
+            ball: [49, 6],
+            pos: { gk:[52,91], p1:[46,18], p2:[54,40], p3:[80,24], p4:[58,54], dgk:[48,8], d1:[44,26], d2:[54,32], d3:[72,28], d4:[62,42] }
+          }
+        ]
+      },
+      '2-2': {
+        name: '#4 — 2-2 Box (Press & Counter)',
+        desc: 'Tight 2-2 square wins possession, plays crisp vertical pass to forward, opposite forward sprints far-post for cutback.',
+        tokens: [
+          { id: 'gk', label: 'GK', role: 'GK', team: 'atk' },
+          { id: 'df1', label: 'DF1', role: 'Def', team: 'atk' },
+          { id: 'df2', label: 'DF2', role: 'Def', team: 'atk' },
+          { id: 'fw1', label: 'FW1', role: 'Fwd', team: 'atk' },
+          { id: 'fw2', label: 'FW2', role: 'Fwd', team: 'atk' },
+          { id: 'dgk', label: 'GK', role: 'Def', team: 'def' },
+          { id: 'd1', label: 'D1', role: 'Def', team: 'def' },
+          { id: 'd2', label: 'D2', role: 'Def', team: 'def' },
+          { id: 'd3', label: 'D3', role: 'Def', team: 'def' },
+          { id: 'd4', label: 'D4', role: 'Def', team: 'def' }
+        ],
+        steps: [
+          {
+            banner: '2-2 Box · Compact Press wins ball',
+            duration: 950,
+            ball: [32, 72],
+            pos: { gk:[50,91], df1:[32,72], df2:[68,72], fw1:[28,44], fw2:[72,44], dgk:[50,8], d1:[36,64], d2:[64,62], d3:[34,38], d4:[66,38] }
+          },
+          {
+            banner: '1. Crisp vertical counter pass into FW1',
+            duration: 1050,
+            ball: [26, 38],
+            pos: { gk:[48,91], df1:[34,64], df2:[62,64], fw1:[26,38], fw2:[74,36], dgk:[48,8], d1:[38,56], d2:[60,54], d3:[34,34], d4:[64,34] }
+          },
+          {
+            banner: '2. FW1 drives wide · Opposite FW2 sprints far-post',
+            duration: 1150,
+            ball: [20, 24],
+            pos: { gk:[48,91], df1:[36,56], df2:[58,54], fw1:[20,24], fw2:[72,20], dgk:[44,8], d1:[40,46], d2:[56,44], d3:[28,26], d4:[58,28] }
+          },
+          {
+            banner: '3. Sharp cutback across goal to far-post FW2!',
+            duration: 950,
+            ball: [70, 18],
+            pos: { gk:[50,91], df1:[38,52], df2:[56,50], fw1:[20,22], fw2:[70,18], dgk:[52,8], d1:[42,42], d2:[56,40], d3:[30,24], d4:[58,24] }
+          },
+          {
+            banner: '🥅 GOAL! Counter-attack far-post finish',
+            duration: 1050,
+            ball: [54, 6],
+            pos: { gk:[50,91], df1:[38,50], df2:[56,48], fw1:[22,22], fw2:[68,16], dgk:[54,8], d1:[42,40], d2:[56,38], d3:[32,24], d4:[58,22] }
+          }
+        ]
+      },
+      '5-0': {
+        name: '#5 — 5-0 / 3-2 Power Play (Flying GK)',
+        desc: 'Flying GK joins the attacking half (5v4 overload) — fast perimeter passing shifts defenders until back-post tap-in opens.',
+        tokens: [
+          { id: 'fgk', label: 'FGK', role: 'Flying GK', team: 'atk' },
+          { id: 'la', label: 'LA', role: 'Left Ala', team: 'atk' },
+          { id: 'ra', label: 'RA', role: 'Right Ala', team: 'atk' },
+          { id: 'lp', label: 'LP', role: 'Left Post', team: 'atk' },
+          { id: 'rp', label: 'RP', role: 'Right Post', team: 'atk' },
+          { id: 'dgk', label: 'GK', role: 'Def', team: 'def' },
+          { id: 'd1', label: 'D1', role: 'Def', team: 'def' },
+          { id: 'd2', label: 'D2', role: 'Def', team: 'def' },
+          { id: 'd3', label: 'D3', role: 'Def', team: 'def' },
+          { id: 'd4', label: 'D4', role: 'Def', team: 'def' }
+        ],
+        steps: [
+          {
+            banner: '5-0 Power Play · Flying GK creates 5v4 overload',
+            duration: 900,
+            ball: [50, 50],
+            pos: { fgk:[50,50], la:[14,40], ra:[86,40], lp:[22,18], rp:[78,18], dgk:[50,8], d1:[38,36], d2:[62,36], d3:[36,22], d4:[64,22] }
+          },
+          {
+            banner: '1. Fast perimeter pass wide left · Defense shifts',
+            duration: 950,
+            ball: [14, 38],
+            pos: { fgk:[46,48], la:[14,38], ra:[86,38], lp:[20,17], rp:[78,18], dgk:[46,8], d1:[28,36], d2:[52,36], d3:[28,22], d4:[56,22] }
+          },
+          {
+            banner: '2. Zip back through Flying GK → switch right!',
+            duration: 1100,
+            ball: [86, 38],
+            pos: { fgk:[54,48], la:[14,38], ra:[86,38], lp:[22,18], rp:[80,17], dgk:[54,8], d1:[48,36], d2:[72,36], d3:[44,22], d4:[72,22] }
+          },
+          {
+            banner: '3. One-touch back across to LA · Pulls last defender!',
+            duration: 1050,
+            ball: [15, 34],
+            pos: { fgk:[48,44], la:[15,34], ra:[84,36], lp:[22,18], rp:[74,16], dgk:[46,8], d1:[28,34], d2:[50,34], d3:[30,22], d4:[56,22] }
+          },
+          {
+            banner: '4. Diagonal laser pass to unmarked back-post RP!',
+            duration: 950,
+            ball: [72, 16],
+            pos: { fgk:[48,44], la:[16,32], ra:[82,34], lp:[24,18], rp:[72,16], dgk:[53,8], d1:[30,32], d2:[52,32], d3:[32,22], d4:[58,20] }
+          },
+          {
+            banner: '🥅 GOAL! Back-post Power Play tap-in',
+            duration: 1050,
+            ball: [54, 6],
+            pos: { fgk:[48,44], la:[16,32], ra:[80,34], lp:[24,18], rp:[70,15], dgk:[55,8], d1:[32,32], d2:[52,32], d3:[34,22], d4:[58,20] }
+          }
+        ]
+      }
+    };
+
+    function stopPresetAnimation() {
+      presetPlaying = false;
+      if (presetRafId) cancelAnimationFrame(presetRafId);
+      presetRafId = null;
+      presetPlayBtn.classList.remove('sim-active');
+      presetPlayBtn.textContent = '▶ Play';
+    }
+
+    function renderPresetBoard() {
+      const preset = TOP_FUTSAL_TACTICS[activePresetKey] || TOP_FUTSAL_TACTICS['3-1'];
+      presetDescEl.textContent = preset.desc;
+      arrowsLayerEl.innerHTML = '';
+      arrowPreviewLayerEl.innerHTML = '';
+
+      const step = preset.steps[presetStepIdx] || preset.steps[0];
+      simBannerEl.textContent = step.banner;
+      simBannerEl.classList.add('show');
+      simBallEl.classList.remove('hidden');
+      simBallEl.style.left = `${step.ball[0]}%`;
+      simBallEl.style.top = `${step.ball[1]}%`;
+
+      pitchPlayersEl.innerHTML = preset.tokens.map((tok) => {
+        const [x, y] = step.pos[tok.id] || [50, 50];
+        const cls = tok.team === 'def' ? 'preset-def' : 'side-left';
+        return `
+          <div class="pitch-player" data-preset-tok="${tok.id}" style="left:${x}%;top:${y}%;cursor:default;">
+            <div class="token-circle ${cls}">${tok.label}</div>
+            ${tok.team === 'atk' ? `<span class="token-name">${tok.role}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startPresetAnimation() {
+      const preset = TOP_FUTSAL_TACTICS[activePresetKey] || TOP_FUTSAL_TACTICS['3-1'];
+      if (!pitchPlayersEl.querySelector('[data-preset-tok]')) {
+        renderPresetBoard();
+      }
+      presetPlaying = true;
+      presetPlayBtn.classList.add('sim-active');
+      presetPlayBtn.textContent = '⏸ Pause';
+      presetLastTs = performance.now();
+
+      function tick(now) {
+        if (!presetPlaying || tacticsMode !== 'presets') return;
+        const dt = (now - presetLastTs) * simSpeed;
+        presetLastTs = now;
+
+        const steps = preset.steps;
+        const curr = steps[presetStepIdx];
+        const nextIdx = (presetStepIdx + 1) % steps.length;
+        const next = steps[nextIdx];
+
+        presetStepElapsed += dt;
+        const rawT = Math.min(1, presetStepElapsed / curr.duration);
+        const ease = rawT < 0.5
+          ? 2 * rawT * rawT
+          : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+        // Interpolate players
+        preset.tokens.forEach((tok) => {
+          const a = curr.pos[tok.id] || [50, 50];
+          const b = next.pos[tok.id] || a;
+          const x = a[0] + (b[0] - a[0]) * ease;
+          const y = a[1] + (b[1] - a[1]) * ease;
+          const el = pitchPlayersEl.querySelector(`[data-preset-tok="${tok.id}"]`);
+          if (el) {
+            el.style.left = `${x}%`;
+            el.style.top = `${y}%`;
+          }
+        });
+
+        // Interpolate ball smoothly
+        const bx = curr.ball[0] + (next.ball[0] - curr.ball[0]) * ease;
+        const by = curr.ball[1] + (next.ball[1] - curr.ball[1]) * ease;
+        simBallEl.style.left = `${bx}%`;
+        simBallEl.style.top = `${by}%`;
+        simBallEl.style.transform = `translate(-50%, -50%) rotate(${Math.round(ease * 360)}deg)`;
+        simBannerEl.textContent = nextIdx === 0 && rawT > 0.7 ? '↺ Looping play...' : next.banner;
+
+        if (presetStepElapsed >= curr.duration) {
+          presetStepElapsed = 0;
+          presetStepIdx = nextIdx;
+        }
+        presetRafId = requestAnimationFrame(tick);
+      }
+
+      presetRafId = requestAnimationFrame(tick);
+    }
+
+    function setTacticsMode(mode) {
+      tacticsMode = mode;
+      stopSimulation();
+      stopPresetAnimation();
+      if (arrowMode) setArrowMode(false);
+
+      const isPresets = mode === 'presets';
+      modeCustomBtn.classList.toggle('active', !isPresets);
+      modePresetsBtn.classList.toggle('active', isPresets);
+      presetControlsEl.classList.toggle('hidden', !isPresets);
+      customControlsEl.classList.toggle('hidden', isPresets);
+      tacticsLayoutEl.classList.toggle('preset-mode', isPresets);
+
+      if (isPresets) {
+        tacticsHintEl.textContent = 'Watch animated top futsal tactics · Auto-loops smoothly';
+        presetStepIdx = 0;
+        presetStepElapsed = 0;
+        renderPresetBoard();
+        startPresetAnimation();
+      } else {
+        simBallEl.classList.add('hidden');
+        simBannerEl.classList.remove('show');
+        tacticsHintEl.textContent = 'Drag (or tap) players from Blue/Yellow onto the pitch';
+        renderTactics();
+      }
+    }
+
+    modeCustomBtn.addEventListener('click', () => setTacticsMode('custom'));
+    modePresetsBtn.addEventListener('click', () => setTacticsMode('presets'));
+
+    presetPillsEl.addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-preset]');
+      if (!pill) return;
+      activePresetKey = pill.getAttribute('data-preset');
+      presetPillsEl.querySelectorAll('.preset-pill').forEach((b) => {
+        b.classList.toggle('active', b === pill);
+      });
+      stopPresetAnimation();
+      presetStepIdx = 0;
+      presetStepElapsed = 0;
+      renderPresetBoard();
+      startPresetAnimation();
+    });
+
+    presetPlayBtn.addEventListener('click', () => {
+      if (presetPlaying) stopPresetAnimation();
+      else startPresetAnimation();
+    });
+
+    presetResetBtn.addEventListener('click', () => {
+      stopPresetAnimation();
+      presetStepIdx = 0;
+      presetStepElapsed = 0;
+      renderPresetBoard();
+      startPresetAnimation();
+    });
+
+    speedBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        simSpeed = Number(btn.getAttribute('data-speed')) || 1;
+        speedBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // ==================== CUSTOM MODE SEQUENTIAL SIMULATION ====================
     function stopSimulation() {
       if (!simRunning) return;
       simRunning = false;
@@ -3096,31 +3931,31 @@
       simPositions = null;
       simBallHolderId = null;
       simBtn.classList.remove('sim-active');
-      simBtn.textContent = '▶ Simulate';
+      simBtn.textContent = '▶ Run Simulation';
       simBallEl.classList.add('hidden');
       simBannerEl.classList.remove('show');
-      renderTactics();
+      if (tacticsMode === 'custom') renderTactics();
     }
 
     function pickRandom(list) {
       return list[Math.floor(Math.random() * list.length)];
     }
 
-    function findSimulationKeeperId() {
+    function findSimulationStarterId(validArrows) {
+      const chosen = ballStartSelectEl.value;
+      if (chosen && chosen !== 'auto' && tactics[chosen]) return chosen;
+
       const onPitchIds = Object.keys(tactics).filter((id) => players.some((p) => p.id === id && p.coming));
       if (!onPitchIds.length) return null;
 
-      // Prefer a GK on the pitch who has outgoing arrows, then any GK on pitch, then any player with outgoing arrows
+      // Prefer Step 1 arrow origin if GK isn't explicitly chosen, or GK if GK starts Step 1
       const gks = onPitchIds.filter((id) => {
         const p = players.find((x) => x.id === id);
         return p && getPosBucketCode(p.position) === 'GK';
       });
-      const gkWithArrows = gks.find((id) => arrows.some((a) => a.from === id));
-      if (gkWithArrows) return gkWithArrows;
+      if (validArrows.length && gks.includes(validArrows[0].from)) return validArrows[0].from;
+      if (validArrows.length) return validArrows[0].from;
       if (gks.length) return gks[0];
-
-      const withArrows = onPitchIds.filter((id) => arrows.some((a) => a.from === id));
-      if (withArrows.length) return pickRandom(withArrows);
       return onPitchIds[0];
     }
 
@@ -3146,7 +3981,7 @@
         return;
       }
       if (validArrows.length === 0) {
-        tacticsHintEl.textContent = 'Tap ↗ Arrow and connect players first, then press ▶ Simulate!';
+        tacticsHintEl.textContent = 'Tap ↗ Arrow to draw pass/run steps first, then click ▶ Run Simulation!';
         return;
       }
 
@@ -3163,66 +3998,65 @@
         simPositions[id] = { x: tactics[id].x, y: tactics[id].y };
       });
 
-      let currentHolderId = findSimulationKeeperId();
-      let prevHolderId = null;
-      let stepsInPlay = 0;
+      let stepCursor = 0;
+      let ballPos = { x: 50, y: 50 };
 
       const showBanner = (text) => {
         simBannerEl.textContent = text;
         simBannerEl.classList.add('show');
       };
 
-      function resetPlayToKeeper() {
+      function resetCustomPlay() {
         if (!simRunning) return;
         onPitchIds.forEach((id) => {
           simPositions[id] = { x: basePos[id].x, y: basePos[id].y };
         });
-        currentHolderId = findSimulationKeeperId();
-        prevHolderId = null;
-        stepsInPlay = 0;
-        simBallHolderId = currentHolderId;
-        const start = simPositions[currentHolderId];
-        simBallEl.style.left = `${start.x}%`;
-        simBallEl.style.top = `${start.y}%`;
+        stepCursor = 0;
+        const starterId = findSimulationStarterId(validArrows);
+        simBallHolderId = starterId;
+        ballPos = { ...simPositions[starterId] };
+        simBallEl.style.left = `${ballPos.x}%`;
+        simBallEl.style.top = `${ballPos.y}%`;
         setSimPlayerDomPositions();
-        const starter = players.find((p) => p.id === currentHolderId);
-        showBanner(`⚽ Starting from ${starter ? starter.name : 'Keeper'}`);
-        simTimeoutId = setTimeout(runNextPass, 550);
+        const starter = players.find((p) => p.id === starterId);
+        showBanner(`⚽ Start: ${starter ? starter.name : 'GK'} (${validArrows.length} step${validArrows.length === 1 ? '' : 's'})`);
+        simTimeoutId = setTimeout(runSequentialStep, Math.round(500 / simSpeed));
       }
 
-      function runNextPass() {
+      function runSequentialStep() {
         if (!simRunning) return;
-
-        // Follow ONLY the connected arrows drawn by the user (randomly choosing when a player has 2+ arrows)
-        const outgoing = arrows.filter((a) => a.from === currentHolderId && (!a.to || simPositions[a.to]));
-        if (outgoing.length === 0) {
-          showBanner('✅ Tactic play complete · Resetting...');
-          simTimeoutId = setTimeout(resetPlayToKeeper, 900);
+        if (stepCursor >= validArrows.length) {
+          showBanner('✅ Play complete · Looping...');
+          simTimeoutId = setTimeout(resetCustomPlay, Math.round(900 / simSpeed));
           return;
         }
 
-        const nonBack = outgoing.filter((a) => a.to !== prevHolderId);
-        const chosenArrow = pickRandom(nonBack.length ? nonBack : outgoing);
+        const randomize = Boolean(randomizePlayCb && randomizePlayCb.checked);
+        const arrow = validArrows[stepCursor];
+        const stepNum = stepCursor + 1;
+        stepCursor++;
 
-        const fromPos = { ...simPositions[currentHolderId] };
-        const toPos = chosenArrow.to
-          ? { ...simPositions[chosenArrow.to] }
-          : { x: chosenArrow.toX, y: chosenArrow.toY };
+        const fromId = arrow.from;
+        const fromPos = { ...simPositions[fromId] };
+        const toPos = arrow.to
+          ? { ...simPositions[arrow.to] }
+          : { x: arrow.toX, y: arrow.toY };
 
-        const isGoalShot = !chosenArrow.to && (toPos.y <= 15 || toPos.y >= 85) && toPos.x >= 28 && toPos.x <= 72;
-        const isDribbleRun = !chosenArrow.to && !isGoalShot;
+        const runArrow = isRunArrow(arrow);
+        const isGoalShot = !arrow.to && isGoalZone(toPos.x, toPos.y);
+        const actor = players.find((p) => p.id === fromId);
+        const receiver = arrow.to ? players.find((p) => p.id === arrow.to) : null;
 
-        const passer = players.find((p) => p.id === currentHolderId);
-        const receiver = chosenArrow.to ? players.find((p) => p.id === chosenArrow.to) : null;
         showBanner(
-          receiver
-            ? `⚽ ${passer ? passer.name : ''} passes → ${receiver.name}`
+          runArrow
+            ? `Step ${stepNum}: 🏃 ${actor ? actor.name : ''} runs into space`
             : isGoalShot
-              ? `🔥 ${passer ? passer.name : ''} shoots!`
-              : `🏃 ${passer ? passer.name : ''} runs with ball`
+              ? `Step ${stepNum}: 🔥 ${actor ? actor.name : ''} shoots!`
+              : `Step ${stepNum}: ⚽ ${actor ? actor.name : ''} → ${receiver ? receiver.name : ''}`
         );
 
-        // Compute realistic player movement according to your tactic!
+        const jitter = (amt) => (randomize ? (Math.random() - 0.5) * amt : 0);
+
         const startSnap = {};
         const targetSnap = {};
         onPitchIds.forEach((id) => {
@@ -3232,52 +4066,57 @@
           const p = players.find((x) => x.id === id);
           const isGK = p && getPosBucketCode(p.position) === 'GK';
 
-          if (isDribbleRun && id === currentHolderId) {
-            // Player runs with the ball directly along their open-space arrow!
-            targetSnap[id] = { x: toPos.x, y: toPos.y };
+          if (runArrow && id === fromId) {
+            targetSnap[id] = { x: clampPercent(toPos.x + jitter(4)), y: clampPercent(toPos.y + jitter(4)) };
           } else if (isGK) {
-            // Keeper tracks the ball smoothly across the goal line
-            const shiftX = (toPos.x - 50) * 0.28;
+            const shiftX = (toPos.x - 50) * 0.28 + jitter(3);
             targetSnap[id] = { x: clampPercent(50 + shiftX), y: base.y };
-          } else if (id === currentHolderId) {
-            // After passing, passer makes a forward support / give-and-go run!
-            const stepX = (toPos.x - cur.x) * 0.18;
-            const stepY = (toPos.y - cur.y) * 0.18;
-            targetSnap[id] = { x: clampPercent(cur.x + stepX), y: clampPercent(cur.y + stepY) };
-          } else if (id === chosenArrow.to) {
-            // Receiver steps slightly toward the pass to control the ball cleanly
-            const checkX = (fromPos.x - cur.x) * 0.08;
-            const checkY = (fromPos.y - cur.y) * 0.08;
-            targetSnap[id] = { x: clampPercent(cur.x + checkX), y: clampPercent(cur.y + checkY) };
+          } else if (!runArrow && id === fromId) {
+            // Passer makes a natural support step after passing
+            targetSnap[id] = {
+              x: clampPercent(cur.x + (toPos.x - cur.x) * 0.14 + jitter(5)),
+              y: clampPercent(cur.y + (toPos.y - cur.y) * 0.14 + jitter(5))
+            };
+          } else if (id === arrow.to) {
+            targetSnap[id] = {
+              x: clampPercent(cur.x + (fromPos.x - cur.x) * 0.06 + jitter(3)),
+              y: clampPercent(cur.y + (fromPos.y - cur.y) * 0.06 + jitter(3))
+            };
           } else {
-            // Off-ball teammates push/shift slightly with the flow of the ball
-            const pullX = (toPos.x - base.x) * 0.1;
-            const pullY = (toPos.y - base.y) * 0.1;
-            targetSnap[id] = { x: clampPercent(base.x + pullX), y: clampPercent(base.y + pullY) };
+            // Off-ball teammates & opposing defenders shift organically
+            const pull = randomize ? 0.11 : 0.07;
+            targetSnap[id] = {
+              x: clampPercent(cur.x + (toPos.x - cur.x) * pull + jitter(6)),
+              y: clampPercent(cur.y + (toPos.y - cur.y) * pull + jitter(6))
+            };
           }
         });
 
-        const dx = toPos.x - fromPos.x;
-        const dy = toPos.y - fromPos.y;
+        const ballStart = runArrow && simBallHolderId !== fromId ? { ...ballPos } : { ...fromPos };
+        const dx = toPos.x - ballStart.x;
+        const dy = toPos.y - ballStart.y;
         const dist = Math.hypot(dx, dy) || 1;
         const nx = -dy / dist;
         const ny = dx / dist;
-        const curve = isDribbleRun ? 1.5 : 4.5;
-        const ctrlX = (fromPos.x + toPos.x) / 2 + nx * curve;
-        const ctrlY = (fromPos.y + toPos.y) / 2 + ny * curve;
+        const curve = runArrow ? 0 : 4.5;
+        const ctrlX = (ballStart.x + toPos.x) / 2 + nx * curve;
+        const ctrlY = (ballStart.y + toPos.y) / 2 + ny * curve;
 
-        const duration = isDribbleRun
-          ? Math.max(700, Math.min(1300, dist * 16))
-          : Math.max(520, Math.min(1000, dist * 12));
+        const speedJitter = randomize ? 0.85 + Math.random() * 0.3 : 1;
+        const baseDur = runArrow
+          ? Math.max(680, Math.min(1250, dist * 15))
+          : Math.max(500, Math.min(980, dist * 12));
+        const duration = Math.max(220, (baseDur * speedJitter) / simSpeed);
         const startTime = performance.now();
-        simBallHolderId = isDribbleRun ? currentHolderId : null;
+
+        const carryBall = runArrow && simBallHolderId === fromId;
+        if (!runArrow) simBallHolderId = null;
 
         function animate(now) {
           if (!simRunning) return;
           const t = Math.min(1, (now - startTime) / duration);
           const ease = 1 - Math.pow(1 - t, 3);
 
-          // Move players smoothly
           onPitchIds.forEach((id) => {
             simPositions[id] = {
               x: startSnap[id].x + (targetSnap[id].x - startSnap[id].x) * ease,
@@ -3285,56 +4124,108 @@
             };
           });
 
-          // Move ball along curve (or at player's feet if dribbling, or tracking moving receiver!)
-          const endX = chosenArrow.to && simPositions[chosenArrow.to] ? simPositions[chosenArrow.to].x : toPos.x;
-          const endY = chosenArrow.to && simPositions[chosenArrow.to] ? simPositions[chosenArrow.to].y : toPos.y;
-          const inv = 1 - ease;
-          const bx = isDribbleRun
-            ? simPositions[currentHolderId].x
-            : inv * inv * fromPos.x + 2 * inv * ease * ctrlX + ease * ease * endX;
-          const by = isDribbleRun
-            ? simPositions[currentHolderId].y
-            : inv * inv * fromPos.y + 2 * inv * ease * ctrlY + ease * ease * endY;
+          if (carryBall) {
+            ballPos = { ...simPositions[fromId] };
+          } else if (runArrow) {
+            // Off-ball run: ball stays with current holder
+            if (simBallHolderId && simPositions[simBallHolderId]) {
+              ballPos = { ...simPositions[simBallHolderId] };
+            }
+          } else {
+            const endX = arrow.to && simPositions[arrow.to] ? simPositions[arrow.to].x : toPos.x;
+            const endY = arrow.to && simPositions[arrow.to] ? simPositions[arrow.to].y : toPos.y;
+            const inv = 1 - ease;
+            ballPos = {
+              x: inv * inv * ballStart.x + 2 * inv * ease * ctrlX + ease * ease * endX,
+              y: inv * inv * ballStart.y + 2 * inv * ease * ctrlY + ease * ease * endY
+            };
+          }
 
-          simBallEl.style.left = `${bx}%`;
-          simBallEl.style.top = `${by}%`;
+          simBallEl.style.left = `${ballPos.x}%`;
+          simBallEl.style.top = `${ballPos.y}%`;
           simBallEl.style.transform = `translate(-50%, -50%) rotate(${Math.round(ease * 360)}deg)`;
           setSimPlayerDomPositions();
 
           if (t < 1) {
             simRafId = requestAnimationFrame(animate);
           } else {
-            stepsInPlay++;
-            if (chosenArrow.to && simPositions[chosenArrow.to]) {
-              prevHolderId = currentHolderId;
-              currentHolderId = chosenArrow.to;
-              simBallHolderId = currentHolderId;
+            if (!runArrow && arrow.to && simPositions[arrow.to]) {
+              simBallHolderId = arrow.to;
+              ballPos = { ...simPositions[arrow.to] };
               setSimPlayerDomPositions();
-
-              if (stepsInPlay >= 7) {
-                simTimeoutId = setTimeout(resetPlayToKeeper, 850);
-              } else {
-                simTimeoutId = setTimeout(runNextPass, 380);
-              }
-            } else if (isGoalShot) {
-              showBanner('🥅 GOAL!! Resetting...');
-              simTimeoutId = setTimeout(resetPlayToKeeper, 1100);
-            } else {
-              showBanner('✅ Run complete · Resetting...');
-              simTimeoutId = setTimeout(resetPlayToKeeper, 950);
             }
+            if (isGoalShot) {
+              showBanner('🥅 GOAL!!');
+            }
+            const pauseMs = Math.round((isGoalShot ? 850 : 320) / simSpeed);
+            simTimeoutId = setTimeout(runSequentialStep, pauseMs);
           }
         }
 
         simRafId = requestAnimationFrame(animate);
       }
 
-      resetPlayToKeeper();
+      resetCustomPlay();
     }
 
     simBtn.addEventListener('click', () => {
       if (simRunning) stopSimulation();
       else startSimulation();
+    });
+
+    // Undo last arrow
+    undoArrowBtn.addEventListener('click', () => {
+      if (simRunning) stopSimulation();
+      if (!arrows.length) return;
+      arrows.pop();
+      renderTactics();
+      saveToFirebase();
+    });
+
+    // Save custom tactic to localStorage
+    saveTacticBtn.addEventListener('click', () => {
+      const onPitchCount = Object.keys(tactics).length;
+      if (onPitchCount === 0) {
+        alert('Place some players on the pitch before saving a tactic!');
+        return;
+      }
+      const name = prompt('Name this custom tactic:', `Tactic ${savedCustomTactics.length + 1}`);
+      if (!name || !name.trim()) return;
+
+      const entry = {
+        id: `tac-${Date.now()}`,
+        name: name.trim().slice(0, 32),
+        tactics: JSON.parse(JSON.stringify(tactics)),
+        arrows: JSON.parse(JSON.stringify(arrows))
+      };
+      savedCustomTactics.unshift(entry);
+      localStorage.setItem('futsal_saved_tactics', JSON.stringify(savedCustomTactics));
+      renderSavedTacticsBar();
+    });
+
+    // Load or delete saved custom tactics
+    savedTacticsBarEl.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-del-tactic]');
+      if (delBtn) {
+        e.stopPropagation();
+        const delId = delBtn.getAttribute('data-del-tactic');
+        savedCustomTactics = savedCustomTactics.filter((t) => t.id !== delId);
+        localStorage.setItem('futsal_saved_tactics', JSON.stringify(savedCustomTactics));
+        renderSavedTacticsBar();
+        return;
+      }
+
+      const loadChip = e.target.closest('[data-load-tactic]');
+      if (!loadChip) return;
+      const loadId = loadChip.getAttribute('data-load-tactic');
+      const found = savedCustomTactics.find((t) => t.id === loadId);
+      if (!found) return;
+
+      if (simRunning) stopSimulation();
+      tactics = JSON.parse(JSON.stringify(found.tactics || {}));
+      arrows = JSON.parse(JSON.stringify(found.arrows || []));
+      renderTactics();
+      saveToFirebase();
     });
 
     // Arrow mode & Clear arrows buttons
@@ -3590,8 +4481,10 @@
             }
 
             const d = buildSmoothArrowPath(fromPos.x, fromPos.y, toX, toY, 10, 20, trimEnd);
+            const previewIsRun = !snappedId && !isGoalZone(toX, toY);
+            const previewMarker = previewIsRun ? 'url(#arrowhead-preview-run)' : 'url(#arrowhead-preview)';
             arrowPreviewLayerEl.innerHTML = d
-              ? `<path class="arrow-path preview" d="${d}" marker-end="url(#arrowhead-preview)" />`
+              ? `<path class="arrow-path preview ${previewIsRun ? 'run-arrow' : ''}" d="${d}" marker-end="${previewMarker}" />`
               : '';
           }
         }
