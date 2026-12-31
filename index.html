@@ -1124,6 +1124,45 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
 
+    .tactics-card.fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      border-radius: 0;
+      border: none;
+      background: var(--bg);
+      padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tactics-card.fullscreen .tactics-layout {
+      flex: 1;
+      min-height: 0;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      grid-template-columns: 88px 1fr 88px;
+      gap: 14px;
+    }
+
+    .tactics-card.fullscreen .sideline {
+      min-height: 0;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .tactics-card.fullscreen .pitch {
+      min-height: 0;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    body.tactics-fs-open {
+      overflow: hidden;
+    }
+
     .tactics-header {
       display: flex;
       align-items: center;
@@ -1525,6 +1564,13 @@
         grid-template-columns: 56px 1fr 56px;
         gap: 7px;
       }
+      .tactics-card.fullscreen {
+        padding: 10px 8px max(10px, env(safe-area-inset-bottom));
+      }
+      .tactics-card.fullscreen .tactics-layout {
+        grid-template-columns: 58px 1fr 58px;
+        gap: 8px;
+      }
       .sideline {
         min-height: 310px;
         padding: 8px 2px;
@@ -1612,7 +1658,7 @@
       <button class="add-btn" type="submit">Add me</button>
     </form>
 
-    <section class="tactics-card" aria-label="Futsal tactics board">
+    <section id="tactics-card" class="tactics-card" aria-label="Futsal tactics board">
       <div class="tactics-header">
         <div class="tactics-title">
           <h2>📋 Match Tactics</h2>
@@ -1622,6 +1668,7 @@
           <button id="arrow-mode-btn" class="reset-btn" type="button">↗ Arrow</button>
           <button id="clear-arrows-btn" class="reset-btn hidden" type="button">Clear Arrows</button>
           <button id="reset-tactics" class="reset-btn" type="button">Reset Pitch</button>
+          <button id="fullscreen-tactics-btn" class="reset-btn" type="button" title="Toggle full screen">⛶ Full</button>
         </div>
       </div>
 
@@ -1798,6 +1845,8 @@
     const arrowModeBtn = document.getElementById('arrow-mode-btn');
     const clearArrowsBtn = document.getElementById('clear-arrows-btn');
     const tacticsHintEl = document.getElementById('tactics-hint');
+    const tacticsCardEl = document.getElementById('tactics-card');
+    const fullscreenTacticsBtn = document.getElementById('fullscreen-tactics-btn');
     const resetBtn = document.getElementById('reset-tactics');
     const addForm = document.getElementById('add-player-form');
     const newNameInput = document.getElementById('new-player-name');
@@ -2578,6 +2627,23 @@
       saveToFirebase();
     });
 
+    // Full-screen toggle for Match Tactics (works on both laptop & mobile!)
+    function setTacticsFullscreen(enabled) {
+      tacticsCardEl.classList.toggle('fullscreen', enabled);
+      document.body.classList.toggle('tactics-fs-open', enabled);
+      fullscreenTacticsBtn.textContent = enabled ? '✕ Exit Full' : '⛶ Full';
+    }
+
+    fullscreenTacticsBtn.addEventListener('click', () => {
+      setTacticsFullscreen(!tacticsCardEl.classList.contains('fullscreen'));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && tacticsCardEl.classList.contains('fullscreen')) {
+        setTacticsFullscreen(false);
+      }
+    });
+
     // Reset pitch button
     resetBtn.addEventListener('click', () => {
       tactics = {};
@@ -2816,32 +2882,45 @@
       const insidePitch = isInsideRect(e.clientX, e.clientY, rect, 0);
       const leftRect = leftSidelineEl.getBoundingClientRect();
       const rightRect = rightSidelineEl.getBoundingClientRect();
-      const overLeft = isInsideRect(e.clientX, e.clientY, leftRect, 12);
-      const overRight = isInsideRect(e.clientX, e.clientY, rightRect, 12);
+      const overLeft = isInsideRect(e.clientX, e.clientY, leftRect, 28);
+      const overRight = isInsideRect(e.clientX, e.clientY, rightRect, 28);
 
       leftSidelineEl.classList.toggle('drop-blue', overLeft);
       rightSidelineEl.classList.toggle('drop-yellow', overRight);
+
+      // Hovering around Blue turns the player Blue immediately; hovering around Yellow turns them Yellow!
+      if (overLeft && dragState.side !== 'left') {
+        dragState.side = 'left';
+        dragState.teamChanged = true;
+      } else if (overRight && dragState.side !== 'right') {
+        dragState.side = 'right';
+        dragState.teamChanged = true;
+      }
 
       if (dragState.source === 'bench') {
         if (dragState.ghost) {
           dragState.ghost.style.left = `${e.clientX}px`;
           dragState.ghost.style.top = `${e.clientY}px`;
-          const previewSide = overLeft ? 'left' : overRight ? 'right' : dragState.side;
           const circle = dragState.ghost.querySelector('.token-circle');
           if (circle) {
-            circle.classList.toggle('side-left', previewSide === 'left');
-            circle.classList.toggle('side-right', previewSide === 'right');
+            circle.classList.toggle('side-left', dragState.side === 'left');
+            circle.classList.toggle('side-right', dragState.side === 'right');
           }
         }
         pitchEl.classList.toggle('drop-ready', insidePitch);
       } else {
-        // Move the actual player smoothly right on the pitch + update attached arrows live!
+        // Move the actual player smoothly right on the pitch + live team color update + attached arrows!
         const rawX = ((e.clientX - rect.left) / rect.width) * 100;
         const rawY = ((e.clientY - rect.top) / rect.height) * 100;
         dragState.lastX = clampPercent(rawX);
         dragState.lastY = clampPercent(rawY);
         dragState.sourceEl.style.left = `${dragState.lastX}%`;
         dragState.sourceEl.style.top = `${dragState.lastY}%`;
+        const circle = dragState.sourceEl.querySelector('.token-circle');
+        if (circle) {
+          circle.classList.toggle('side-left', dragState.side === 'left');
+          circle.classList.toggle('side-right', dragState.side === 'right');
+        }
         renderArrows({ id: dragState.id, x: dragState.lastX, y: dragState.lastY });
 
         dragState.sourceEl.classList.toggle('dragging-out', !insidePitch);
@@ -2914,16 +2993,20 @@
         const leftRect = leftSidelineEl.getBoundingClientRect();
         const rightRect = rightSidelineEl.getBoundingClientRect();
         const insidePitch = isInsideRect(e.clientX, e.clientY, rect, 0);
-        const overLeft = isInsideRect(e.clientX, e.clientY, leftRect, 14);
-        const overRight = isInsideRect(e.clientX, e.clientY, rightRect, 14);
+        const overLeft = isInsideRect(e.clientX, e.clientY, leftRect, 28);
+        const overRight = isInsideRect(e.clientX, e.clientY, rightRect, 28);
 
         if (overLeft) {
-          // Dropped on Blue (left) sideline -> switch to Blue team
+          // Dropped around Blue (left) sideline -> switch to Blue team
           switchPlayerTeam(state.id, 'left', true);
         } else if (overRight) {
-          // Dropped on Yellow (right) sideline -> switch to Yellow team
+          // Dropped around Yellow (right) sideline -> switch to Yellow team
           switchPlayerTeam(state.id, 'right', true);
         } else if (insidePitch) {
+          if (state.teamChanged) {
+            const target = players.find((p) => p.id === state.id);
+            if (target) target.side = state.side;
+          }
           const x = ((e.clientX - rect.left) / rect.width) * 100;
           const y = ((e.clientY - rect.top) / rect.height) * 100;
           placePlayer(state.id, x, y, state.side);
