@@ -2733,8 +2733,14 @@
 
     function startSimulation() {
       const onPitchIds = Object.keys(tactics).filter((id) => players.some((p) => p.id === id && p.coming));
+      const validArrows = arrows.filter((a) => onPitchIds.includes(a.from) && (!a.to || onPitchIds.includes(a.to)));
+
       if (onPitchIds.length < 2) {
-        tacticsHintEl.textContent = 'Place at least 2 players on the pitch to simulate!';
+        tacticsHintEl.textContent = 'Place at least 2 players on the pitch first!';
+        return;
+      }
+      if (validArrows.length === 0) {
+        tacticsHintEl.textContent = 'Tap ↗ Arrow and connect players first, then press ▶ Simulate!';
         return;
       }
 
@@ -2744,7 +2750,6 @@
       simBtn.textContent = '⏹ Stop';
       simBallEl.classList.remove('hidden');
 
-      // Snapshot base positions so players move dynamically and reset cleanly
       const basePos = {};
       simPositions = {};
       onPitchIds.forEach((id) => {
@@ -2774,127 +2779,120 @@
         simBallEl.style.left = `${start.x}%`;
         simBallEl.style.top = `${start.y}%`;
         setSimPlayerDomPositions();
-        const keeper = players.find((p) => p.id === currentHolderId);
-        showBanner(`⚽ Build-up from ${keeper ? keeper.name : 'Keeper'}`);
+        const starter = players.find((p) => p.id === currentHolderId);
+        showBanner(`⚽ Starting from ${starter ? starter.name : 'Keeper'}`);
         simTimeoutId = setTimeout(runNextPass, 550);
       }
 
       function runNextPass() {
         if (!simRunning) return;
 
-        // Collect valid outgoing arrows from current ball holder
+        // Follow ONLY the connected arrows drawn by the user (randomly choosing when a player has 2+ arrows)
         const outgoing = arrows.filter((a) => a.from === currentHolderId && (!a.to || simPositions[a.to]));
-        let chosenArrow = null;
-
-        if (outgoing.length > 0) {
-          // Randomize choice among connected arrows; prefer forward/new target instead of immediate ping-pong if alternatives exist
-          const nonBack = outgoing.filter((a) => a.to !== prevHolderId);
-          chosenArrow = pickRandom(nonBack.length ? nonBack : outgoing);
-        } else {
-          // If current holder has no drawn arrows, pick a random teammate on the same team (or reset after 4 passes)
-          if (stepsInPlay >= 4) {
-            simTimeoutId = setTimeout(resetPlayToKeeper, 700);
-            return;
-          }
-          const holderSide = tactics[currentHolderId]?.side;
-          const teammates = onPitchIds.filter((id) => id !== currentHolderId && id !== prevHolderId && tactics[id]?.side === holderSide);
-          const others = teammates.length ? teammates : onPitchIds.filter((id) => id !== currentHolderId);
-          if (!others.length) {
-            simTimeoutId = setTimeout(resetPlayToKeeper, 700);
-            return;
-          }
-          chosenArrow = { from: currentHolderId, to: pickRandom(others) };
+        if (outgoing.length === 0) {
+          showBanner('✅ Tactic play complete · Resetting...');
+          simTimeoutId = setTimeout(resetPlayToKeeper, 900);
+          return;
         }
+
+        const nonBack = outgoing.filter((a) => a.to !== prevHolderId);
+        const chosenArrow = pickRandom(nonBack.length ? nonBack : outgoing);
 
         const fromPos = { ...simPositions[currentHolderId] };
         const toPos = chosenArrow.to
           ? { ...simPositions[chosenArrow.to] }
           : { x: chosenArrow.toX, y: chosenArrow.toY };
 
+        const isGoalShot = !chosenArrow.to && (toPos.y <= 15 || toPos.y >= 85) && toPos.x >= 28 && toPos.x <= 72;
+        const isDribbleRun = !chosenArrow.to && !isGoalShot;
+
         const passer = players.find((p) => p.id === currentHolderId);
         const receiver = chosenArrow.to ? players.find((p) => p.id === chosenArrow.to) : null;
-        showBanner(receiver
-          ? `⚽ ${passer ? passer.name : ''} → ${receiver.name}`
-          : `🔥 ${passer ? passer.name : ''} shoots!`);
+        showBanner(
+          receiver
+            ? `⚽ ${passer ? passer.name : ''} passes → ${receiver.name}`
+            : isGoalShot
+              ? `🔥 ${passer ? passer.name : ''} shoots!`
+              : `🏃 ${passer ? passer.name : ''} runs with ball`
+        );
 
-        // Compute dynamic player target offsets according to where the ball is going!
+        // Compute realistic player movement according to your tactic!
         const startSnap = {};
         const targetSnap = {};
         onPitchIds.forEach((id) => {
           startSnap[id] = { ...simPositions[id] };
+          const cur = simPositions[id];
           const base = basePos[id];
           const p = players.find((x) => x.id === id);
           const isGK = p && getPosBucketCode(p.position) === 'GK';
 
-          if (isGK) {
-            // Keeper tracks the ball laterally across the goal mouth!
+          if (isDribbleRun && id === currentHolderId) {
+            // Player runs with the ball directly along their open-space arrow!
+            targetSnap[id] = { x: toPos.x, y: toPos.y };
+          } else if (isGK) {
+            // Keeper tracks the ball smoothly across the goal line
             const shiftX = (toPos.x - 50) * 0.28;
-            targetSnap[id] = {
-              x: clampPercent(50 + shiftX),
-              y: base.y
-            };
+            targetSnap[id] = { x: clampPercent(50 + shiftX), y: base.y };
           } else if (id === currentHolderId) {
-            // Passer makes a slight support / give-and-go step toward the play
-            const stepX = (toPos.x - base.x) * 0.14 + (Math.random() - 0.5) * 4;
-            const stepY = (toPos.y - base.y) * 0.14 + (Math.random() - 0.5) * 4;
-            targetSnap[id] = {
-              x: clampPercent(base.x + stepX),
-              y: clampPercent(base.y + stepY)
-            };
+            // After passing, passer makes a forward support / give-and-go run!
+            const stepX = (toPos.x - cur.x) * 0.18;
+            const stepY = (toPos.y - cur.y) * 0.18;
+            targetSnap[id] = { x: clampPercent(cur.x + stepX), y: clampPercent(cur.y + stepY) };
           } else if (id === chosenArrow.to) {
-            // Receiver checks slightly toward the pass to meet the ball
-            const checkX = (fromPos.x - base.x) * 0.08;
-            const checkY = (fromPos.y - base.y) * 0.08;
-            targetSnap[id] = {
-              x: clampPercent(base.x + checkX),
-              y: clampPercent(base.y + checkY)
-            };
+            // Receiver steps slightly toward the pass to control the ball cleanly
+            const checkX = (fromPos.x - cur.x) * 0.08;
+            const checkY = (fromPos.y - cur.y) * 0.08;
+            targetSnap[id] = { x: clampPercent(cur.x + checkX), y: clampPercent(cur.y + checkY) };
           } else {
-            // Off-ball teammates shift dynamically into space according to ball position!
-            const pullX = (toPos.x - base.x) * 0.12 + (Math.random() - 0.5) * 6;
-            const pullY = (toPos.y - base.y) * 0.12 + (Math.random() - 0.5) * 6;
-            targetSnap[id] = {
-              x: clampPercent(base.x + pullX),
-              y: clampPercent(base.y + pullY)
-            };
+            // Off-ball teammates push/shift slightly with the flow of the ball
+            const pullX = (toPos.x - base.x) * 0.1;
+            const pullY = (toPos.y - base.y) * 0.1;
+            targetSnap[id] = { x: clampPercent(base.x + pullX), y: clampPercent(base.y + pullY) };
           }
         });
 
-        // Curved Bezier control point for the ball flight
         const dx = toPos.x - fromPos.x;
         const dy = toPos.y - fromPos.y;
         const dist = Math.hypot(dx, dy) || 1;
         const nx = -dy / dist;
         const ny = dx / dist;
-        const curve = 4.5;
+        const curve = isDribbleRun ? 1.5 : 4.5;
         const ctrlX = (fromPos.x + toPos.x) / 2 + nx * curve;
         const ctrlY = (fromPos.y + toPos.y) / 2 + ny * curve;
 
-        const duration = Math.max(520, Math.min(1050, dist * 13));
+        const duration = isDribbleRun
+          ? Math.max(700, Math.min(1300, dist * 16))
+          : Math.max(520, Math.min(1000, dist * 12));
         const startTime = performance.now();
-        simBallHolderId = null;
+        simBallHolderId = isDribbleRun ? currentHolderId : null;
 
         function animate(now) {
           if (!simRunning) return;
           const t = Math.min(1, (now - startTime) / duration);
-          // Smooth cubic ease-out for ball & players
           const ease = 1 - Math.pow(1 - t, 3);
 
-          // Ball quadratic Bezier position
-          const inv = 1 - ease;
-          const bx = inv * inv * fromPos.x + 2 * inv * ease * ctrlX + ease * ease * toPos.x;
-          const by = inv * inv * fromPos.y + 2 * inv * ease * ctrlY + ease * ease * toPos.y;
-          simBallEl.style.left = `${bx}%`;
-          simBallEl.style.top = `${by}%`;
-          simBallEl.style.transform = `translate(-50%, -50%) rotate(${Math.round(ease * 360)}deg)`;
-
-          // Move players smoothly in sync with the ball
+          // Move players smoothly
           onPitchIds.forEach((id) => {
             simPositions[id] = {
               x: startSnap[id].x + (targetSnap[id].x - startSnap[id].x) * ease,
               y: startSnap[id].y + (targetSnap[id].y - startSnap[id].y) * ease
             };
           });
+
+          // Move ball along curve (or at player's feet if dribbling, or tracking moving receiver!)
+          const endX = chosenArrow.to && simPositions[chosenArrow.to] ? simPositions[chosenArrow.to].x : toPos.x;
+          const endY = chosenArrow.to && simPositions[chosenArrow.to] ? simPositions[chosenArrow.to].y : toPos.y;
+          const inv = 1 - ease;
+          const bx = isDribbleRun
+            ? simPositions[currentHolderId].x
+            : inv * inv * fromPos.x + 2 * inv * ease * ctrlX + ease * ease * endX;
+          const by = isDribbleRun
+            ? simPositions[currentHolderId].y
+            : inv * inv * fromPos.y + 2 * inv * ease * ctrlY + ease * ease * endY;
+
+          simBallEl.style.left = `${bx}%`;
+          simBallEl.style.top = `${by}%`;
+          simBallEl.style.transform = `translate(-50%, -50%) rotate(${Math.round(ease * 360)}deg)`;
           setSimPlayerDomPositions();
 
           if (t < 1) {
@@ -2907,16 +2905,17 @@
               simBallHolderId = currentHolderId;
               setSimPlayerDomPositions();
 
-              if (stepsInPlay >= 6) {
+              if (stepsInPlay >= 7) {
                 simTimeoutId = setTimeout(resetPlayToKeeper, 850);
               } else {
                 simTimeoutId = setTimeout(runNextPass, 380);
               }
+            } else if (isGoalShot) {
+              showBanner('🥅 GOAL!! Resetting...');
+              simTimeoutId = setTimeout(resetPlayToKeeper, 1100);
             } else {
-              // Shot / pass to open space — celebrate if inside goal zone!
-              const isGoal = (toPos.y <= 14 || toPos.y >= 86) && toPos.x >= 32 && toPos.x <= 68;
-              showBanner(isGoal ? '🥅 GOAL!! Resetting...' : '⚽ Play complete · Resetting...');
-              simTimeoutId = setTimeout(resetPlayToKeeper, 1050);
+              showBanner('✅ Run complete · Resetting...');
+              simTimeoutId = setTimeout(resetPlayToKeeper, 950);
             }
           }
         }
@@ -3129,7 +3128,7 @@
     function findSnappedPitchPlayer(clientX, clientY, excludeId) {
       const rect = pitchEl.getBoundingClientRect();
       let bestId = null;
-      let bestDist = 56; // Generous 56px magnetic snap radius around each player!
+      let bestDist = 64; // Generous 64px magnetic snap radius around each player!
 
       for (const [pid, pos] of Object.entries(tactics)) {
         if (pid === excludeId) continue;
